@@ -3,5 +3,5 @@ from .views import hello
 
 
 urlpatterns = [
-    path('home/', views.hello)
+    path('home/', hello)
 ]
