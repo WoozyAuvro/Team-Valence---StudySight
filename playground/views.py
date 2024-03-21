@@ -1,5 +1,4 @@
 from django.shortcuts import render
 
-def hello():
-    pass
-# Create your views here.
+def index(response):
+    return render(response, 'index.html')
