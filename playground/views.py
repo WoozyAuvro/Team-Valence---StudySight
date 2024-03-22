@@ -7,4 +7,7 @@ def hello(request):
 
 def hello2():
     pass
-# Create your views here.
+
+def index(request):
+    # Render exam_page.html
+    return render(request, 'index.html')
