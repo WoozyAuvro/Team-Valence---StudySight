@@ -25,21 +25,28 @@ h2 {
 }
 
 /* Form styles */
+/* style.css */
+
+/* Form styles */
 form {
     margin-top: 20px;
+    text-align: center; /* Center align the form content */
 }
 
 /* Input styles */
 input[type="text"],
 input[type="file"],
+input[type="password"], /* Add password type input */
 button {
-    width: 100%;
+    width: 20%; /* Adjust width to your preference */
+    margin: 0 auto; /* Center the inputs horizontally */
     padding: 10px;
     margin-bottom: 15px;
     border: 1px solid #ccc;
     border-radius: 5px;
     box-sizing: border-box;
 }
+
 
 /* Button styles */
 button {
