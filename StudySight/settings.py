@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'exam',
     'assistant',
     'stats',
+    'users',
 ]
 
 MIDDLEWARE = [
