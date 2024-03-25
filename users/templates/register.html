@@ -1,8 +1,19 @@
+<!-- registration/register.html -->
+
 <!DOCTYPE html>
-<html>
-    <head><title>exam page</title>
-        {% load static %}
-        <link rel="stylesheet" type="text/css" href="{% static 'css/exm.css' %}">
-    </head>
-    <body><h1>this is the exam page</h1></body>
+<html lang="en">
+<head>
+    {% load static %}
+        <link rel="stylesheet" type="text/css" href="{% static 'css/log-reg.css' %}">
+    <meta charset="UTF-8">
+    <title>Register</title>
+</head>
+<body>
+    <h2>Register</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Register</button>
+    </form>
+</body>
 </html>
