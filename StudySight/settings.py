@@ -38,6 +38,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'playground.apps.PlaygroundConfig',
+    'home',
+    'exam',
+    'assistant',
+    'stats',
     'rest_framework'
 ]
 
