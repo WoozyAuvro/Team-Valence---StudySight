@@ -3,5 +3,5 @@ from .views import hello
 
 
 urlpatterns = [
-    path('play/', hello)
+    path('play/', views.hello)
 ]

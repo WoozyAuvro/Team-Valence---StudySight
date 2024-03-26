@@ -24,4 +24,5 @@ urlpatterns = [
     path('', include('exam.urls')),
     path('', include('assistant.urls')),
     path('', include('stats.urls')),
+    path('user/', include('users.urls')),
 ]
