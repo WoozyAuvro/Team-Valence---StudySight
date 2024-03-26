@@ -3,5 +3,5 @@ from .views import exampage
 
 
 urlpatterns = [
-    path('exam/', exampage)
+    path('exam/', exampage, name='input_form')
 ]
