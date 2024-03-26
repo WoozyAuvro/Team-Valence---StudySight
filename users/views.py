@@ -1,7 +1,7 @@
-from django.shortcuts import render
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from .forms import UserLoginForm, UserRegistrationForm
+from .models import CustomUser
 
 def login(request):
     if request.method == 'POST':
@@ -18,12 +18,34 @@ def login(request):
     return render(request, 'login.html', {'form': form})
 
 
+#def register(request):
+#    if request.method == 'POST':
+#        form = UserRegistrationForm(request.POST)
+#        if form.is_valid():
+#            username=request.POST.get('username')
+#            password=request.POST.get('email')
+#            email=request.POST.get('email')
+#            print(username, email, password)
+#            # Create a new CustomUser instance with the form data
+#            new_user = CustomUser(
+#                username=form.cleaned_data['username'],
+#                email=form.cleaned_data['email'],
+#                password=form.cleaned_data['password']  # Note: You should hash the password before saving
+#            )
+#            new_user.save()  # Save the new user to the database
+#            return redirect('login')  # Redirect to login page after successful registration
+#    else:
+#        form = UserRegistrationForm()
+#    return render(request, 'register.html', {'form': form})
+#
 def register(request):
     if request.method == 'POST':
+        print('post')
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
-            form.save()
-            return redirect('login')  # Redirect to login page after successful registration
+            print('valid')
+        else:
+            print('novalid')
+        return render(request, 'register.html')
     else:
-        form = UserRegistrationForm()
-    return render(request, 'register.html', {'form': form})
+        return render(request, '') 
