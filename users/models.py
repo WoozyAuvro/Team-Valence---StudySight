@@ -2,6 +2,7 @@ from django.contrib.auth.hashers import make_password, check_password
 from django.db import models
 
 class CustomUser(models.Model):
+    email = models.CharField(max_length=150, unique=True)
     username = models.CharField(max_length=150, unique=True)
     password = models.CharField(max_length=128)
     # Add other fields as needed
