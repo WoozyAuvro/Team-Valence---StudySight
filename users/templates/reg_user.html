@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css">
+    <style>
+        /* Center the container */
+        .log {
+            color:rgb(10, 148, 10)
+        }
+        .error {
+            color:red
+        }
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        /* Adjust width of input fields */
+        .form-control {
+            width: 400px; /* Adjust width as needed */
+        }
+        .card {
+            align-items: center;
+            width: 500px; /* Adjust width as needed */
+        }
+        .card-title {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div>
+    <form action="{% url 'register' %}" method="post">
+        {% csrf_token %}
+        {{form.as_p}}
+    </form>
+    </div>
+</body>
+</html>

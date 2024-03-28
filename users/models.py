@@ -6,6 +6,10 @@ class CustomUser(models.Model):
     username = models.CharField(max_length=150, unique=True)
     password = models.CharField(max_length=128)
     # Add other fields as needed
+    USERNAME_FIELD = 'username'
+    is_anonymous = 'True'
+    is_authenticated = 'True'
+    REQUIRED_FIELDS = ['password']
     
     def save(self, *args, **kwargs):
         # Hash the password before saving

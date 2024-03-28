@@ -10,7 +10,8 @@
             color:rgb(10, 148, 10)
         }
         .error {
-            color:red
+            color:red;
+            text-align: center;
         }
         /* Center the container */
         .container {
@@ -52,11 +53,17 @@
                         <label for="password" class="form-label">Password</label>
                         <input type="password" class="form-control" id="password" name="password">
                     </div>
+                    <h6 class="error">{{err}}
+                        {% if messages %}
+                            {% for message in messages%}
+                                {{message}}
+                            {% endfor %}
+                        {% endif %}
+                    </h6>
                     <button type="submit" class="btn btn-success">Submit</button>
                     <a href="../register"><hr>not registered?</a>
                 </form>
                 <br>
-                <h6 class="error">{{err}}</h6>
             </div>
         </div>
     </div>
