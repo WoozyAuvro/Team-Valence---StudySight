@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Responsive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
   <style>
     body {
       margin: 0;
@@ -20,6 +23,7 @@
       margin-top: 50px;
     }
     .button {
+      font-family: 'Roboto', sans-serif;
       display: inline-block;
       margin: 0 10px;
       padding: 30px 60px; /* Larger padding for larger buttons */
@@ -27,6 +31,7 @@
       text-decoration: none;
       border-radius: 10px; /* Larger border radius */
       transition: background-color 0.3s ease;
+      color:rgb(51, 1, 61);
     }
     .button:hover {
       background-color: #4CAF50;
@@ -41,12 +46,37 @@
   </style>
 </head>
 <body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">StudySight</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item active">
+                    <a class="nav-link" href="/">Home <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/exam/">Exam</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/user/profile">Profile</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/user/login">Contact</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
   <h1>Dashboard</h1>
   <div class="buttons-container">
     <a href="exam/" class="button" style="background-color: #f44336;">Exam</a>
     <a href="assistant/" class="button" style="background-color: #ff9800;">Assistant</a>
     <a href="stats/" class="button" style="background-color: #2196F3;">Statistics</a>
-    <a href="user/login/" class="button" style="background-color: #607D8B;">Log In</a>
+    <a href="user/login/" class="button" style="background-color: #7a9daf;">Log In</a>
     <a href="profile/" class="button" style="background-color: #9C27B0;">Profile</a>
   </div>
 </body>

@@ -13,7 +13,7 @@ def login(request):
             return redirect('home') 
         else:
              # Replace 'home' with the name of your home page URL pattern
-            messages.success(request, 'invalid credintials')
+            messages.error(request, 'invalid credintials')
             return redirect('login')
     return render(request, 'login.html')
 
