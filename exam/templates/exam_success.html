@@ -1,0 +1,114 @@
+<!-- templates/success_page.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Success</title>
+    <style>
+        /* Basic styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+        h1, h2, h3 {
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            margin-bottom: 10px;
+        }
+        h2, h3 {
+            margin-top: 10px;
+        }
+        #time-counter {
+            padding: 10px;
+            font-size: 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .question-line {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ subject }}</h1>
+    <h2>Sub-Subjects: {{ sub_subjects|join:', ' }}</h2>
+    <h3>Difficulty: {{ difficulty }}, Number of Questions: {{ num_questions }}, Duration: {{ duration }}</h3>
+    <div id="time-counter">00:00:00</div>
+    {% for question_number in question_numbers %}
+    <div class="question-line">
+        <span>{{ question_number }}. Hey, this is a question</span>
+        <!-- Add input for selecting image file names -->
+        <input type="file" name="question_image_{{ question_number }}" accept="image/*" multiple>
+    </div>
+    {% endfor %}
+
+    <button onclick="submitForm()">Submit</button>
+    </div>
+
+    <!-- JavaScript for time counter and form submission -->
+    <script>
+        // Function to format time as HH:MM:SS
+        function formatTime(seconds) {
+            var hours = Math.floor(seconds / 3600);
+            var minutes = Math.floor((seconds % 3600) / 60);
+            var secs = seconds % 60;
+            return `${hours < 10 ? '0' + hours : hours}:${minutes < 10 ? '0' + minutes : minutes}:${secs < 10 ? '0' + secs : secs}`;
+        }
+
+        // Function to start time counter
+        function startTimer(duration) {
+            var counter = document.getElementById('time-counter');
+            var seconds = duration;
+
+            var timer = setInterval(function() {
+                counter.textContent = formatTime(seconds);
+                seconds--;
+
+                if (seconds < 0) {
+                    clearInterval(timer);
+                    // Submit the form when time is over
+                    submitForm();
+                }
+            }, 1000);
+        }
+
+        // Function to submit the form
+        function submitForm() {
+            // Replace '/submit-url/' with the actual URL to submit the form
+            window.location.href = '/submit-url/';
+        }
+
+        // Get duration from server and start timer
+        var duration = {{ duration }};
+        startTimer(duration);
+    </script>
+</body>
+</html>
