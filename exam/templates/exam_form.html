@@ -1,10 +1,12 @@
 <!-- templates/exam_form.html -->
 <!DOCTYPE html>
 <html lang="en">
+    
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exam Form</title>
+    <link id="navigate" rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <style>
         /* Basic styling for form elements */
         body {
@@ -50,6 +52,7 @@
     </style>
 </head>
 <body>
+</body>
     <div class="container">
         <h1>Exam Form</h1>
         <form method="post">
@@ -96,7 +99,7 @@
             <button type="submit">Submit</button>
         </form>
     </div>
-
+    
     <!-- JavaScript to add more sub-subject fields -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -118,6 +121,6 @@
             // Set the 'exam_submitted' session variable
             sessionStorage.setItem('exam_submitted', 'true');
         });
-    </script>
+    </script> 
 </body>
 </html>

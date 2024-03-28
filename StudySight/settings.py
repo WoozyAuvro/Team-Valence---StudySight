@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-^l^%ws+kev@)_6!7pbjww97xbojk=^=a!0tbnc#-5d&7_=bt49
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.0.108', '891b-59-153-102-29.ngrok-free.app']
 
 
 # Application definition
@@ -124,6 +124,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'users\static'),
+    os.path.join(BASE_DIR, 'assistant\static'),
     #r'F:\cOdiNg\django\react-django-tutorial\mysite\main\static',
  ]
 
