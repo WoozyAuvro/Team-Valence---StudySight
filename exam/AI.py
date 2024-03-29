@@ -7,9 +7,11 @@ import os
 api_key = os.environ["OPENAI_API_KEY"]
 
 
+def here():
+  return os.getcwd()
 # Function to encode the image
 def encode_image(image_path):
-  with open(image_path, "rb") as image_file:
+  with open(os.getcwd() + image_path, "rb") as image_file:
     
     return base64.b64encode(image_file.read()).decode('utf-8')
   
@@ -118,6 +120,7 @@ print(jsonContent(ans.content)) #what jsonContent does is simply fetch out the m
 
 def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, language, typeqs):
   client = OpenAI()
+  client.api_key = api_key
   response = client.chat.completions.create(
   model="gpt-4-turbo-preview",
   messages=[

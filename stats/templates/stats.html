@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statistics</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+        text-align: center;
+    }
+    .sector {
+        margin-top: 20px;
+        border-top: 1px solid #ccc;
+        padding-top: 20px;
+        position: relative;
+    }
+    .datetime {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 12px;
+        color: #777;
+    }
+    .info {
+        margin-bottom: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    th, td {
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+    img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: auto;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Statistics</h1>
+    {% for sector in sectors %}
+    <div class="sector">
+        <div class="datetime">{{ sector.date_time }}</div>
+        <div class="info">
+            <p>Exam Serial: {{ sector.exam_serial }}</p>
+            <p>Exam Marks: {{ sector.exam_marks }}</p>
+            <p>Subject: {{ sector.subject }}</p>
+            <p>Sub-Subject: {{ sector.sub_subject }}</p>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Correct</th>
+                    <th>Conclusion</th>
+                    <th>Details</th>
+                    <th>Question Topic</th>
+                    <th>Images</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sector.table_data %}
+                <tr>
+                    <td>{{ row.question }}</td>
+                    <td>{{ row.correct }}</td>
+                    <td>{{ row.conclusion }}</td>
+                    <td>{{ row.details }}</td>
+                    <td>{{ row.question_topic }}</td>
+                    <td>
+                        {% for image in row.images %}
+                        <img src="{{ image }}" alt="Image">
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</div>
+
+</body>
+</html>
