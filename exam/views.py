@@ -7,7 +7,7 @@ import os
 from .models import Exam, Question, ImageData, exam_stats, results
 from django.http import HttpResponseRedirect, HttpResponse
 from django.contrib import messages
-from .AI import NpromptQA, promptQA, GenerateQuestions, jsonContent
+from .AI import NpromptQA, promptQA, GenerateQuestions, jsonContent, here
 
 def get_file_creation_time(file_path):
     """Function to get the creation time of a file."""
@@ -44,12 +44,14 @@ def evaluate(request):
         topic = ""
         i = 0
         for x in imgqs:
-            list[i] = "../media/images/" + x["image"]
+            list[i] = "/media/images/" + x["image"]
             i=i+1
         qt = qs["question_text"]
-        ans = NpromptQA(list, f"This is a question: {qt}; And the provided image(s) contain the answer to question number {n}. Evaluate answer to the question number {n}. If the answer is correct, say 1. If it is incorrect, say 0. If you can't determine, say 0. Say nothing else. And, please take your time but do it carefully.", 100, 0.1)
+        ans = NpromptQA(list, f"This is a question: {qt};\n And the provided image(s) contain the answer to question number {n}. Evaluate answer to the question number {n}. Only evaluate Answer to the Question {n}, skip any other answers if available.\n And please take your time and be careful, do not make a mistake.\n Be as much precise as possible.\n And, say 1 for correct answer, say 0 for incorrect answer, also say 0 for answers that you can't determine. Only return 1 or 0, don't say anything else.", 100, 0.1)
+        #ans = NpromptQA(list, f"This is a question: {qt};\n Evaluate answer to the question number {n}. Only evaluate Answer to the Question {n}, skip any other answers if available.\n And please take your time and be careful, do not make a mistake.\n Be as much precise as possible.", 100, 0.1)
         ans2 = jsonContent(ans.content)
-        if ('0' in ans2):
+        print(ans2)
+        if ("0" in str(ans2)):
             cor = False
         else:
             cor = True
