@@ -1,0 +1,97 @@
+/* style.css */
+
+/* Body styles */
+body {  
+    justify-content: center;
+    /* align-items: center; /* Vertically center content */
+    height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f2f2f2;
+    margin: 0;
+    padding: 0;
+}
+
+/* Container styles */
+.container {
+    font-size: large;
+    line-height: 1.5;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #333;
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 20px;
+    background-color: #fdebeb;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Heading styles */
+h2 {
+    text-align: center;
+    color: #333;
+}
+
+/* Form styles */
+/* style.css */
+
+/* Form styles */
+form {
+    margin-top: 20px;
+    text-align: center; /* Center align the form content */
+}
+
+/* Input styles */
+input[type="text"],
+input[type="file"],
+input[type="password"], /* Add password type input */
+button {
+    width: 20%; /* Adjust width to your preference */
+    margin: 0 auto; /* Center the inputs horizontally */
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+
+/* Button styles */
+button {
+    background-color: #4caf50;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+.log {
+    color:rgb(10, 148, 10)
+}
+.error {
+    color:red
+}
+.forom{
+    margin-top: 20px;
+    align-items: center;
+}
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Adjust width of input fields */
+.form-control {
+    width: 400px; /* Adjust width as needed */
+}
+.card {
+    align-items: center;
+    width: 500px; /* Adjust width as needed */
+}
+.card-title {
+    text-align: center;
+}

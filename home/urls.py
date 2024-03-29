@@ -1,7 +1,8 @@
 from django.urls import path
-from .views import homepage
+from .views import homepage, hum
 
 
 urlpatterns = [
-    path('', homepage)
+    path('', homepage, name='home'),
+    path('home/', hum, name='homie'),
 ]

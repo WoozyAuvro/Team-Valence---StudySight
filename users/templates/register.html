@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    Register
+{% endblock %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
@@ -34,11 +40,17 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="card">
+    {% block content %}
+    <div class="container" style="display: flex;
+    justify-content: center;
+    align-items: center;
+    ">
+        <div class="card" style="align-items: center;
+        width: 500px;">
+        <br>
             <div class="card-body">
                 <h1 class="card-title">Register</h1>
-                <hr><br><br>
+                <hr>
                 <div class="mb-3">
                     <label for="log" class="log">{{log}}</label>
                 </div>
@@ -47,16 +59,21 @@
 
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email">
+                        {{form.email}}
                     </div>
                     <div class="mb-3">
                         <label for="username" class="form-label">Username</label>
-                        <input type="text" class="form-control" id="username" name="username">
+                        {{form.username}}
                     </div>
                     <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="password">
+                        <label for="password1" class="form-label">Password</label>
+                        {{form.password1}}
                     </div>
+                    <div class="mb-3">
+                        <label for="password2" class="form-label">Confirm Password</label>
+                        {{form.password2}}
+                    </div>
+                    <h6 style="color: red;">{{form.errors}}</h6>
                     <button type="submit" class="btn btn-success">Register</button>
                     <a href="../login"><hr>already a user?</a>
                 </form>
@@ -67,5 +84,6 @@
             </div>
         </div>
     </div>
+    {% endblock %}
 </body>
 </html>

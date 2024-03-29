@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    Login
+{% endblock %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
@@ -10,7 +16,8 @@
             color:rgb(10, 148, 10)
         }
         .error {
-            color:red
+            color:red;
+            text-align: center;
         }
         /* Center the container */
         .container {
@@ -34,13 +41,21 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="card">
+
+{% block content %}
+    <div class="container" style="display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;">
+        <div class="card" style="
+            align-items: center;
+            width: 500px; /* Adjust width as needed */
+        ">
             <div class="card-body">
                 <h1 class="card-title">Login</h1>
                 <hr>
                 <div class="mb-3">
-                    <label for="log" class="log">{{log}}</label>
+                    <label for="log" class="log">{{ log }}</label>
                 </div>
                 <form method="post">
                     {% csrf_token %}
@@ -52,13 +67,25 @@
                         <label for="password" class="form-label">Password</label>
                         <input type="password" class="form-control" id="password" name="password">
                     </div>
+                    <h6 class="error">{{ err }}
+                        {% if messages %}
+                        {% for message in messages %}
+                            {% if "success" in message.tags %}
+                                <p style="color: green;">{{ message }}</p>
+                            {% elif "error" in message.tags %}
+                                <p style="color: red;">{{ message }}</p>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    </h6>
                     <button type="submit" class="btn btn-success">Submit</button>
                     <a href="../register"><hr>not registered?</a>
                 </form>
                 <br>
-                <h6 class="error">{{err}}</h6>
             </div>
         </div>
     </div>
+{% endblock %}
+
 </body>
 </html>
