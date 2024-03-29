@@ -62,16 +62,20 @@
     <h2>Sub-Subjects: {{ sub_subjects|join:', ' }}</h2>
     <h3>Difficulty: {{ difficulty }}, Number of Questions: {{ num_questions }}, Duration: {{ duration }}</h3>
     <div id="time-counter">00:00:00</div>
-    {% for question_number in question_numbers %}
+    {% for question in questions %}
     <div class="question-line">
-        <span>{{ question_number }}. Hey, this is a question</span>
+        <span>{{forloop.counter}}. {{question}}</span>
         <!-- Add input for selecting image file names -->
-        <input type="file" name="question_image_{{ question_number }}" accept="image/*" multiple>
     </div>
     {% endfor %}
 
-    <button onclick="submitForm()">Submit</button>
-    </div>
+    <form method="post" enctype="multipart/form-data" action="/submit-url/">
+        {% csrf_token %}
+        <label for="images">Upload Images</label>
+        <input type="file" name="images" id="images" multiple>
+        <br>
+        <button type="submit">Upload</button>
+    </form>
 
     <!-- JavaScript for time counter and form submission -->
     <script>

@@ -1,0 +1,141 @@
+<!-- image_list.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image List</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f2f2f2;
+        padding: 20px;
+      }
+      .image-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .image-container div {
+        margin: 10px;
+        background-color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+      .image-container img {
+        width: 200px;
+        height: auto;
+        display: block;
+      }
+      .image-container input[type="text"] {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        font-size: 14px;
+      }
+      .image-container .image-item {
+        margin: 10px;
+        background-color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        width: calc(33.33% - 20px);
+        max-width: 300px;
+      }
+      .image-container .image-item img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .image-container button[type="submit"] {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .image-container button[type="submit"]:hover {
+        background-color: #45a049;
+      }
+      .image-container .image-item .image-name {
+        padding: 10px;
+        text-align: center;
+        font-size: 16px;
+        color: #333;
+      }
+      .image-container .image-item .image-name span {
+        display: block;
+        margin-top: 5px;
+      }
+      .custom-button {
+        display: inline-block;
+        padding: 15px 30px; /* Increased padding */
+        background-color: #4caf50; /* Green */
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        font-size: 18px; /* Increased font size */
+      }
+
+      /* Button hover effect */
+      .custom-button:hover {
+        background-color: #45a049; /* Darker green */
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Enter Q/A Serial Number that each of the Images contain</h1>
+    <p>
+      1. If one image contains multiple answers, write down all the Q/A serial
+      numbers in the field of that specific image.
+    </p>
+    <p>
+      2. If multiple images contain answer to one question, write down that Q/A
+      serial number in the fields of all relevant images.
+    </p>
+    <form method="post" action="{% url 'save_values' %}">
+        <center>
+            <button class="custom-button" type="submit">Submit Answers</button>
+          </center>
+      {% csrf_token %}
+      <div class="image-container">
+        {% for image in images %}
+        <div class="image-item">
+          <img
+            src="http://localhost:8000/media/images/{{image}}"
+            alt="{{ image }}"
+          />
+          <div class="image-name">
+            <span>{{ image }}</span>
+          </div>
+          <input
+            type="hidden"
+            name="image_{{ forloop.counter }}"
+            value="{{ image }}"
+          >
+          <input
+            type="text"
+            name="value_{{ forloop.counter }}"
+            placeholder="Enter Question Number for {{ image }}"
+          required>
+        </div>
+        {% endfor %}
+      </div>
+      
+    </form>
+  </body>
+</html>

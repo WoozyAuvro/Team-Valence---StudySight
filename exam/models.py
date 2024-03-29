@@ -8,14 +8,37 @@ class Exam(models.Model):
     difficulty = models.CharField(max_length=10, choices=[('Easy', 'Easy'), ('Medium', 'Medium'), ('Hard', 'Hard')])
     duration = models.IntegerField(choices=[(5, '5 mins'), (10, '10 mins'), (15, '15 mins'), (20, '20 mins'), (30, '30 mins')])
     num_questions = models.IntegerField()
+    typeqs = models.CharField(default='Random', max_length=100)
+    language = models.CharField(default='English', max_length=100)
+    exam_serial = models.IntegerField(default=1)
 
 class UploadedImage(models.Model):
     image = models.ImageField(upload_to='uploads/')
 
 
 class Question(models.Model):
+    exam_serial = models.IntegerField(default=1)
     question_text = models.TextField()
-    answer_images = models.ImageField(upload_to='answers/', blank=True, null=True)
 
 # myapp/models.py
+class Image(models.Model):
+    image_file = models.ImageField(upload_to='images/')
+
+class ImageData(models.Model):
+    exam_serial = models.IntegerField(default=1)
+    image = models.ImageField(upload_to='images/')
+    value = models.CharField(max_length=100)
+
+class exam_stats(models.Model):
+    datetime = models.DateTimeField(auto_now=True)
+
+class results(models.Model):
+    exam_serial = models.IntegerField(default=1)
+    question_text = models.TextField()
+    correct = models.BooleanField()
+    conclusion = models.TextField()
+    details = models.TextField()
+    qs_topic = models.CharField(max_length=100)
+
+
 

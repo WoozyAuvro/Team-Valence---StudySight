@@ -1,13 +1,109 @@
 # myapp/views.py
 from django.shortcuts import render, redirect
-from .models import UploadedImage
+from .models import UploadedImage, Image
 from datetime import datetime
 from django.conf import settings
 import os
-from .models import Exam, Question
+from .models import Exam, Question, ImageData, exam_stats, results
 from django.http import HttpResponseRedirect, HttpResponse
 from django.contrib import messages
-from .forms import QuestionForm
+from .AI import NpromptQA, promptQA, GenerateQuestions, jsonContent
+
+def get_file_creation_time(file_path):
+    """Function to get the creation time of a file."""
+    return os.path.getmtime(file_path)
+
+def get_last_n_images(folder_path, n):
+    """Function to return the last N images sorted by creation time."""
+    # Get list of all file names in the directory
+    file_names = os.listdir(folder_path)
+
+    # Create a list of tuples containing (file_name, creation_time)
+    file_info = [(file_name, get_file_creation_time(os.path.join(folder_path, file_name))) for file_name in file_names]
+
+    # Sort the list based on creation time
+    sorted_files = sorted(file_info, key=lambda x: x[1], reverse=True)
+
+    # Extract file names from sorted list
+    last_n_images = [file_info[0] for file_info in sorted_files[:n]]
+
+    return last_n_images
+
+def evaluate(request):
+    es = len(exam_stats.objects.all().values())
+    questions = Question.objects.filter(exam_serial=es).values()
+    
+    n = 0
+    for qs in questions:
+        imgqs = ImageData.objects.filter(value__contains=str(n+1), exam_serial=es).values()
+        n=n+1
+        list = [None]*len(imgqs)
+        cor = True
+        conclusion = "-"
+        details = "-"
+        topic = ""
+        i = 0
+        for x in imgqs:
+            list[i] = "../media/images/" + x["image"]
+            i=i+1
+        qt = qs["question_text"]
+        ans = NpromptQA(list, f"This is a question: {qt}; And the provided image(s) contain the answer to question number {n}. Evaluate answer to the question number {n}. If the answer is correct, say 1. If it is incorrect, say 0. If you can't determine, say 0. Say nothing else. And, please take your time but do it carefully.", 100, 0.1)
+        ans2 = jsonContent(ans.content)
+        if ('0' in ans2):
+            cor = False
+        else:
+            cor = True
+        if (cor == False):
+            cs1 = NpromptQA(list, f"This is a question: {qt}; And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 3 lines. And, please take your time but do it carefully.", 300, 0.5)
+            conclusion = jsonContent(cs1.content)
+        if (cor == False):
+            cs2 = NpromptQA(list, f"This is a question: {qt}; And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 100 words. And, please take your time but do it carefully.", 1000, 0.8)
+            details = jsonContent(cs2.content)
+        topic1 = NpromptQA(list, f"This is a question: {qt}; What is the topic of this question? Just say the topic. Don't say anything else.", 100, 0.3)
+        topic = jsonContent(topic1.content)
+        results.objects.create(
+            exam_serial = es,
+            question_text = qt,
+            correct = cor,
+            conclusion = conclusion,
+            details = details,
+            qs_topic=topic
+        )
+    return HttpResponse("<H1>Your answer script has been evaluated. Go to Statistics page to see it.</H1>")
+
+def save_values(request):
+    if request.method == 'POST':
+        for key, value in request.POST.items():
+            if key.startswith('value_'):
+                image_index = int(key.split('_')[1])
+                image_filename = request.POST.get(f'image_{image_index}')
+                image_data = ImageData(exam_serial = len(exam_stats.objects.all().values()) + 1,image=image_filename, value=value)
+                image_data.save()
+        stats = exam_stats.objects.create()
+        stats.save()
+        return HttpResponse("<H1>Success!</H1>")
+    return HttpResponse("<H1>Error</H1>")
+
+
+def image_list(request):
+    images = os.listdir('media/images')
+    return render(request, 'image_list.html', {'images': images})
+
+def upload_images(request):
+    if request.method == 'POST':
+        #title = request.POST.get('title')
+        images = request.FILES.getlist('images')  # Get list of uploaded files
+
+        for image in images:
+            # Create a new Image object for each uploaded file and save it
+            Image.objects.create(title="", image_file=image)
+
+        return redirect('upload_success')
+    else:
+        return render(request, 'upload_images.html')
+
+def upload_success(request):
+    return render(request, 'upload_success.html')
 
 def exam_form(request):
     if request.method == 'POST':
@@ -17,6 +113,10 @@ def exam_form(request):
         difficulty = request.POST.get('difficulty')
         duration = request.POST.get('duration')
         num_questions = request.POST.get('num_questions')
+        typeqs = request.POST.get('typeqs')
+        language = request.POST.get('language')
+
+        exam_serial = len(exam_stats.objects.all().values()) + 1
 
         # Concatenate all sub-subjects into a single field
         sub_subjects = ', '.join(request.POST.getlist('sub_subject'))
@@ -28,7 +128,10 @@ def exam_form(request):
             edu_level=edu_level,
             difficulty=difficulty,
             duration=duration,
-            num_questions=num_questions
+            num_questions=num_questions,
+            typeqs=typeqs,
+            language=language,
+            exam_serial=exam_serial
         )
 
         # Set session variable to indicate exam submission
@@ -51,7 +154,13 @@ def success_page(request):
     latest_exam = Exam.objects.latest('id')
 
     # Pass necessary data to the template
-    question_numbers = list(range(1, latest_exam.num_questions + 1))
+    questions = GenerateQuestions(latest_exam.subject, latest_exam.sub_subject, latest_exam.difficulty, latest_exam.edu_level, latest_exam.num_questions, latest_exam.language, latest_exam.typeqs)
+
+    for qs in questions:
+        Question.objects.create(
+            exam_serial=len(exam_stats.objects.all().values()) + 1,
+            question_text=qs
+        )
 
     context = {
         'subject': latest_exam.subject,
@@ -59,7 +168,7 @@ def success_page(request):
         'difficulty': latest_exam.difficulty,
         'num_questions': latest_exam.num_questions,
         'duration': latest_exam.duration*60, # Convert duration to seconds
-        'question_numbers': question_numbers
+        'questions': questions
     }
 
     # Render the success page template with data
@@ -68,15 +177,16 @@ def success_page(request):
 def submit_questions(request):
     if request.method == 'POST':
         # Loop through the submitted form data to save each question along with image file names
-        for key, value in request.FILES.items():
-            # Get the question number from the key (e.g., question_image_1)
-            question_number = int(key.split('_')[-1])
-            # Retrieve or create the question object
-            question, _ = Question.objects.get_or_create(pk=question_number)
-            # Save the uploaded image file name to the question object
-            question.answer_images = value
-            question.save()
-    return HttpResponse("<H1>Your Answers have been submitted</H1>")
+        images = request.FILES.getlist('images')  # Get list of uploaded files
+        N=0
+        for image in images:
+            # Create a new Image object for each uploaded file and save it
+            Image.objects.create(image_file=image)
+            N=N+1
+
+        last_n_images = get_last_n_images('media/images', N)
+        return render(request, 'image_list.html', {'images': last_n_images})
+    return HttpResponse("<H1>Error</H1>")
 
 
 def image_upload(request):
@@ -87,7 +197,7 @@ def image_upload(request):
         return redirect('image_upload')
 
     return render(request, 'image_upload.html')
-
+"""
 def upload_images(request):
     if request.method == 'POST':
         form = QuestionForm(request.POST, request.FILES)
@@ -106,3 +216,4 @@ def upload_images(request):
         form = QuestionForm()
     return render(request, 'image_upload.html', {'form': form})
 
+"""

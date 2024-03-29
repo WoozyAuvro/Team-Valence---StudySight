@@ -1,13 +1,17 @@
 import base64
 import requests
 import json
-
+from openai import OpenAI
+import os
 # OpenAI API Key
 api_key = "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"
 
+
 # Function to encode the image
 def encode_image(image_path):
+  print (os.getcwd())
   with open(image_path, "rb") as image_file:
+    
     return base64.b64encode(image_file.read()).decode('utf-8')
   
 def jsonContent(str):
@@ -111,6 +115,29 @@ img = ["D:/Downloads/Physics [BV-1].jpg",
       ]
 ans = NpromptQA(img, "What do you think these papers are about?", 300, 0.3)
 print(jsonContent(ans.content)) #what jsonContent does is simply fetch out the main output, removing all other useless stuff like finish_codes and the like
+"""
+
+def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, language, typeqs):
+  client = OpenAI()
+  response = client.chat.completions.create(
+  model="gpt-4-turbo-preview",
+  messages=[
+    {"role": "system", "content": f"You are a {subject} teacher of {grade}, specialized in {subsubject}"},
+    {"role": "user", "content": f"Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}. The output language will be {language}. Do not type anything else except the questions. There will be exactly two lines gap between each question."}
+  ]
+)
+  full_qs = response.choices[0].message.content
+
+# Split the input string into paragraphs based on the newline character
+  paragraphs = full_qs.split("\n\n")
+
+# Remove any empty paragraphs
+  paragraphs = [paragraph for paragraph in paragraphs if paragraph]
+  return paragraphs
+"""
+output = GenerateQuestions("Chemistry", "Chemical Bond, Bond Energy, Lattice Energy", "Medium", "Grade 12", 7, "English", "Mathematical")
+for qs in output:
+  print(qs)
 """
 
 
