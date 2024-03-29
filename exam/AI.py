@@ -4,12 +4,11 @@ import json
 from openai import OpenAI
 import os
 # OpenAI API Key
-api_key = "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"
+api_key = OpenAI.api_key
 
 
 # Function to encode the image
 def encode_image(image_path):
-  print (os.getcwd())
   with open(image_path, "rb") as image_file:
     
     return base64.b64encode(image_file.read()).decode('utf-8')
