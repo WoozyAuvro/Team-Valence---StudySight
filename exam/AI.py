@@ -4,7 +4,7 @@ import json
 from openai import OpenAI
 import os
 # OpenAI API Key
-api_key = OpenAI.api_key
+api_key = os.environ["OPENAI_API_KEY"]
 
 
 # Function to encode the image
