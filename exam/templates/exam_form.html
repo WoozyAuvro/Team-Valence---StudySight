@@ -1,12 +1,10 @@
-<!-- templates/exam_form.html -->
 <!DOCTYPE html>
 <html lang="en">
-    
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exam Form</title>
-    <link id="navigate" rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <style>
         /* Basic styling for form elements */
         body {
@@ -14,7 +12,7 @@
         }
         .container {
             max-width: 600px;
-            margin: 0 auto;
+            margin: 80px auto;
             padding: 20px;
             border: 1px solid #ccc;
             border-radius: 5px;
@@ -49,86 +47,104 @@
         button:hover {
             background-color: #0056b3;
         }
+        .vl {
+    border-left: 2px solid rgb(255, 255, 255);
+    height: 40px;
+  }
     </style>
 </head>
 <body>
-</body>
-    <div class="container">
-        <h1>Exam Form</h1>
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="subject">Subject</label>
-                <input type="text" id="subject" name="subject" required>
-            </div>
-            <!-- Initial input field for sub-subject -->
-            <div class="form-group" id="sub-subject-group">
-                <label for="sub_subject">Sub-Subject</label>
-                <input type="text" id="sub_subject" name="sub_subject" required>
-            </div>
-            <!-- Button to add more sub-subject fields -->
-            <button type="button" id="add-sub-subject">Add Sub-Subject</button>
-            <div class="form-group">
-                <label for="edu_level">Education Level</label>
-                <input type="text" id="edu_level" name="edu_level" required>
-            </div>
-            <div class="form-group">
-                <label for="language">Language</label>
-                <input type="text" id="language" name="language" required>
-            </div>
-            <div class="form-group">
-                <label for="typeqs">Type of Questions</label>
-                <input type="text" id="typeqs" name="typeqs" required>
-            </div>
-            <div class="form-group">
-                <label>Difficulty Level</label><br>
-                <input type="checkbox" id="easy" name="difficulty" value="Easy">
-                <label for="easy">Easy</label>
-                <input type="checkbox" id="medium" name="difficulty" value="Medium">
-                <label for="medium">Medium</label>
-                <input type="checkbox" id="hard" name="difficulty" value="Hard">
-                <label for="hard">Hard</label>
-            </div>
-            <div class="form-group">
-                <label for="duration">Exam Duration</label>
-                <select id="duration" name="duration" required>
-                    <option value="">Select Duration</option>
-                    <option value="5">5 mins</option>
-                    <option value="10">10 mins</option>
-                    <option value="15">15 mins</option>
-                    <option value="20">20 mins</option>
-                    <option value="30">30 mins</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="num_questions">Number of Questions</label>
-                <input type="number" id="num_questions" name="num_questions" required>
-            </div>
-            <button type="submit">Submit</button>
-        </form>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container" style="background-color: #343A40;">
+        <a class="navbar-brand" href="#">StudySight</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item active">
+                    <a class="nav-link" href="#">Hello! {{request.user}} <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item active">
+                    <a class="nav-link" href="/">Home <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/exam/">Exam</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/user/profile">Profile</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/assistant/">Assistant</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/logout/">LogOut</a>
+                </li>
+            </ul>
+        </div>
     </div>
-    
-    <!-- JavaScript to add more sub-subject fields -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Add event listener to the "Add Sub-Subject" button
-            document.getElementById('add-sub-subject').addEventListener('click', function() {
-                // Create a new sub-subject input field
-                var subSubjectGroup = document.getElementById('sub-subject-group');
-                var newSubSubjectInput = document.createElement('input');
-                newSubSubjectInput.type = 'text';
-                newSubSubjectInput.name = 'sub_subject';
-                newSubSubjectInput.required = true;
-                newSubSubjectInput.classList.add('form-control');
-                newSubSubjectInput.placeholder = 'Enter Sub-Subject';
-                subSubjectGroup.appendChild(newSubSubjectInput);
-            });
-        });
-        // Check if the form submission button was clicked
-        document.querySelector('[name="exam_submit_button"]').addEventListener('click', function() {
-            // Set the 'exam_submitted' session variable
-            sessionStorage.setItem('exam_submitted', 'true');
-        });
-    </script> 
+</nav>
+
+<div class="container">
+    <h1>Exam Form</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="subject" required>
+        </div>
+        <!-- Initial input field for sub-subject -->
+        <div class="form-group" id="sub-subject-group">
+            <label for="sub_subject">Sub-Subject</label>
+            <input type="text" id="sub_subject" name="sub_subject" required>
+        </div>
+        <!-- Button to add more sub-subject fields -->
+        <button type="button" id="add-sub-subject">Add Sub-Subject</button>
+        <div class="form-group">
+            <label for="edu_level">Education Level</label>
+            <input type="text" id="edu_level" name="edu_level" required>
+        </div>
+        <div class="form-group">
+            <label for="language">Language</label>
+            <input type="text" id="language" name="language" required>
+        </div>
+        <div class="form-group">
+            <label for="typeqs">Type of Questions</label>
+            <input type="text" id="typeqs" name="typeqs" required>
+        </div>
+        <div class="form-group">
+            <label>Difficulty Level</label><br>
+            <input type="checkbox" id="easy" name="difficulty" value="Easy">
+            <label for="easy">Easy</label>
+            <input type="checkbox" id="medium" name="difficulty" value="Medium">
+            <label for="medium">Medium</label>
+            <input type="checkbox" id="hard" name="difficulty" value="Hard">
+            <label for="hard">Hard</label>
+        </div>
+        <div class="form-group">
+            <label for="duration">Exam Duration</label>
+            <select id="duration" name="duration" required>
+                <option value="">Select Duration</option>
+                <option value="5">5 mins</option>
+                <option value="10">10 mins</option>
+                <option value="15">15 mins</option>
+                <option value="20">20 mins</option>
+                <option value="30">30 mins</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="num_questions">Number of Questions</label>
+            <input type="number" id="num_questions" name="num_questions" required>
+        </div>
+        <button type="submit">Submit</button>
+    </form>
+</div>
+
+<!-- Bootstrap JS (Optional) -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
 </body>
 </html>

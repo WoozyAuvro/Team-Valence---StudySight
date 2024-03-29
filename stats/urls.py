@@ -3,5 +3,5 @@ from .views import statspage
 
 
 urlpatterns = [
-    path('stats/', statspage)
+    path('stats/', statspage, name='stats')
 ]

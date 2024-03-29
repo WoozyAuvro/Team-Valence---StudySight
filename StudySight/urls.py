@@ -30,5 +30,6 @@ urlpatterns = [
     path('', include('assistant.urls')),
     path('', include('stats.urls')),
     path('user/', include('users.urls')),
+    path('logout/', include('users.urls')),
     #path('login/', include('users.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

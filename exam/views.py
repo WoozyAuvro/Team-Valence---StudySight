@@ -7,6 +7,7 @@ import os
 from .models import Exam, Question, ImageData, exam_stats, results
 from django.http import HttpResponseRedirect, HttpResponse
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from .AI import NpromptQA, promptQA, GenerateQuestions, jsonContent, here
 
 def get_file_creation_time(file_path):
@@ -107,6 +108,7 @@ def upload_images(request):
 def upload_success(request):
     return render(request, 'upload_success.html')
 
+@login_required(login_url='/user/login')
 def exam_form(request):
     if request.method == 'POST':
         # Extract form data

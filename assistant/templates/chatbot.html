@@ -26,6 +26,10 @@
     border-radius: 8px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
+        .vl {
+    border-left: 2px solid rgb(255, 255, 255);
+    height: 40px;
+  }
     </style>
 </head>
 
@@ -40,6 +44,10 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ml-auto">
                     <li class="nav-item active">
+                        <a class="nav-link">Hello! {{request.user}} <span class="sr-only">(current)</span></a>
+                    </li>
+                    <div class="vl"></div>
+                    <li class="nav-item active">
                         <a class="nav-link" href="/">Home <span class="sr-only">(current)</span></a>
                     </li>
                     <li class="nav-item">
@@ -50,6 +58,9 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/assistant/">Assistant</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout/">LogOut</a>
                     </li>
                 </ul>
             </div>

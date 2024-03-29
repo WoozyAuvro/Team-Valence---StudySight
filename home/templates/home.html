@@ -72,6 +72,10 @@
         font-size: 20px; /* Adjusted font size for smaller screens */
       }
     }
+    .vl {
+    border-left: 2px solid rgb(255, 255, 255);
+    height: 40px;
+  }
   </style>
 </head>
 <body>
@@ -83,6 +87,10 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ml-auto">
+              <li class="nav-item active">
+                <a class="nav-link">Hello! {{request.user}} <span class="sr-only">(current)</span></a>
+            </li>
+            <div class="vl"></div>
                 <li class="nav-item active">
                     <a class="nav-link" href="/">Home <span class="sr-only">(current)</span></a>
                 </li>
@@ -93,8 +101,11 @@
                     <a class="nav-link" href="/user/profile">Profile</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/assistant">Contact</a>
+                    <a class="nav-link" href="/assistant">Assistant</a>
                 </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="/logout/">LogOut</a>
+              </li>
             </ul>
         </div>
     </div>
@@ -106,7 +117,7 @@
     <a href="assistant/" class="button" style="background-color: #ff9800;">Assistant</a>
     <a href="stats/" class="button" style="background-color: #2196F3;">Statistics</a>
     <a href="user/login/" class="button" style="background-color: #7a9daf;">Log In</a>
-    <a href="profile/" class="button" style="background-color: #9C27B0;">Profile</a>
+    <a href="user/profile/" class="button" style="background-color: #9C27B0;">Profile</a>
   </div>
 </body>
 </html>
