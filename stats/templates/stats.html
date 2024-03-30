@@ -11,7 +11,7 @@
         padding: 0;
     }
     .container {
-        max-width: 800px;
+        max-width: 80%;
         margin: 20px auto;
         padding: 20px;
         border: 1px solid #ccc;
@@ -31,11 +31,19 @@
         position: absolute;
         top: 10px;
         right: 10px;
-        font-size: 12px;
+        font-size: 24px;
+        color: #777;
+    }
+    .details {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 24px;
         color: #777;
     }
     .info {
         margin-bottom: 20px;
+        font-size: 24px
     }
     table {
         width: 100%;
@@ -50,11 +58,20 @@
     th {
         background-color: #f2f2f2;
     }
+    .image-column {
+        width: 50%; /* Adjust the width as needed */
+    }
     img {
         max-width: 100%;
         height: auto;
         display: block;
         margin: auto;
+        max-height: 100px; /* Adjust the maximum height of the image */
+        transition: transform 0.3s ease; /* Add transition for smooth animation */
+        transform-origin: center center;
+    }
+    img:hover {
+        transform: scale(5); /* Increase the size of the image on hover */
     }
 </style>
 </head>
@@ -66,16 +83,16 @@
     <div class="sector">
         <div class="datetime">{{ sector.date_time }}</div>
         <div class="info">
-            <p>Exam Serial: {{ sector.exam_serial }}</p>
-            <p>Exam Marks: {{ sector.exam_marks }}</p>
-            <p>Subject: {{ sector.subject }}</p>
+            <p class = "datetime">Exam Serial: {{ sector.exam_serial }}</p>
+            <p>Exam Mean Score: {{ sector.exam_marks }}<br>
+            <p>Subject: {{ sector.subject }}<br>
             <p>Sub-Subject: {{ sector.sub_subject }}</p>
         </div>
         <table>
             <thead>
                 <tr>
                     <th>Question</th>
-                    <th>Correct</th>
+                    <th>Score</th>
                     <th>Conclusion</th>
                     <th>Details</th>
                     <th>Question Topic</th>
@@ -86,7 +103,7 @@
                 {% for row in sector.table_data %}
                 <tr>
                     <td>{{ row.question }}</td>
-                    <td>{{ row.correct }}</td>
+                    <td>{{ row.score }}</td>
                     <td>{{ row.conclusion }}</td>
                     <td>{{ row.details }}</td>
                     <td>{{ row.question_topic }}</td>

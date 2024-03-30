@@ -11,10 +11,7 @@ class Exam(models.Model):
     typeqs = models.CharField(default='Random', max_length=100)
     language = models.CharField(default='English', max_length=100)
     exam_serial = models.IntegerField(default=1)
-
-class UploadedImage(models.Model):
-    image = models.ImageField(upload_to='uploads/')
-
+    instruction = models.TextField(default="Nothing")
 
 class Question(models.Model):
     exam_serial = models.IntegerField(default=1)
@@ -35,7 +32,7 @@ class exam_stats(models.Model):
 class results(models.Model):
     exam_serial = models.IntegerField(default=1)
     question_text = models.TextField()
-    correct = models.BooleanField()
+    score = models.IntegerField(default=100)
     conclusion = models.TextField()
     details = models.TextField()
     qs_topic = models.CharField(max_length=100)

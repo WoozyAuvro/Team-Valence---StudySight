@@ -5,7 +5,17 @@ from openai import OpenAI
 import os
 # OpenAI API Key
 api_key = os.getenv("OPENAI_API_KEY")
-print(api_key)
+
+import re
+
+def split_paragraphs(input_string):
+    # Split the input string based on serial numbers (assuming serial numbers are integers)
+    paragraphs = re.split(r'(?<=\n)(?=\d+\.)', input_string)
+    
+    # Remove any leading or trailing whitespace from each paragraph
+    paragraphs = [paragraph.strip() for paragraph in paragraphs]
+    
+    return paragraphs
 
 def here():
   return os.getcwd()
@@ -118,23 +128,24 @@ ans = NpromptQA(img, "What do you think these papers are about?", 300, 0.3)
 print(jsonContent(ans.content)) #what jsonContent does is simply fetch out the main output, removing all other useless stuff like finish_codes and the like
 """
 
-def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, language, typeqs):
+def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, language, typeqs, instruction):
   client = OpenAI()
   client.api_key = api_key
+  if instruction == "":
+    instruction = "Nothing"
+  
   response = client.chat.completions.create(
   model="gpt-4-turbo-preview",
   messages=[
     {"role": "system", "content": f"You are a {subject} teacher of {grade}, specialized in {subsubject}"},
-    {"role": "user", "content": f"Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}. The output language will be {language}. Do not type anything else except the questions. There will be exactly two lines gap between each question."}
+    {"role": "user", "content": f"Instructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}.\n2. The output language will be in {language}.\n3. Do not type anything else except the questions.\n4. There will be exactly two lines gap between two consecutive questions.\n5. Each question must start with its serial number.\n6. Additional Instruction: {instruction}"}
   ]
 )
   full_qs = response.choices[0].message.content
 
 # Split the input string into paragraphs based on the newline character
-  paragraphs = full_qs.split("\n\n")
+  paragraphs = split_paragraphs(full_qs)
 
-# Remove any empty paragraphs
-  paragraphs = [paragraph for paragraph in paragraphs if paragraph]
   return paragraphs
 """
 output = GenerateQuestions("Chemistry", "Chemical Bond, Bond Energy, Lattice Energy", "Medium", "Grade 12", 7, "English", "Mathematical")

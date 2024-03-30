@@ -1,6 +1,6 @@
 # myapp/views.py
 from django.shortcuts import render, redirect
-from .models import UploadedImage, Image
+from .models import Image
 from datetime import datetime
 from django.conf import settings
 import os
@@ -8,6 +8,15 @@ from .models import Exam, Question, ImageData, exam_stats, results
 from django.http import HttpResponseRedirect, HttpResponse
 from django.contrib import messages
 from .AI import NpromptQA, promptQA, GenerateQuestions, jsonContent, here
+
+
+def forceQuitHandler():
+    es = len(exam_stats.objects.all().values())
+    exams_to_delete = Exam.objects.filter(exam_serial__gt=es)
+    exams_to_delete.delete()
+    qs_to_delete = Question.objects.filter(exam_serial__gt=es)
+    qs_to_delete.delete()
+
 
 def get_file_creation_time(file_path):
     """Function to get the creation time of a file."""
@@ -32,7 +41,7 @@ def get_last_n_images(folder_path, n):
 def evaluate(request):
     es = len(exam_stats.objects.all().values())
     questions = Question.objects.filter(exam_serial=es).values()
-    
+    eobj = Exam.objects.filter(exam_serial=es).values()[0]
     n = 0
     for qs in questions:
         imgqs = ImageData.objects.filter(value__contains=str(n+1), exam_serial=es).values()
@@ -42,36 +51,38 @@ def evaluate(request):
         conclusion = "-"
         details = "-"
         topic = ""
+        score = ""
         i = 0
         for x in imgqs:
             list[i] = "/media/images/" + x["image"]
             i=i+1
         qt = qs["question_text"]
-        ans = NpromptQA(list, f"This is a question: {qt};\n And the provided image(s) contain the answer to question number {n}. Evaluate answer to the question number {n}. Only evaluate Answer to the Question {n}, skip any other answers if available.\n And please take your time and be careful, do not make a mistake.\n Be as much precise as possible.\n And, say 1 for correct answer, say 0 for incorrect answer, also say 0 for answers that you can't determine. Only return 1 or 0, don't say anything else.", 100, 0.1)
+        ans = NpromptQA(list, f"This is a question: {qt}\n And the provided image(s) contain the answer to question number {n}. Here are some instructions for you:\n1. Evaluate answer to the question number {n}.\n2. Only evaluate Answer to the Question {n}, skip any other answers if available.\n3. And please take your time and be careful, do not make a mistake.\n4. Try to be the most accurate.\n5. And, give a score between 0 to 100. Say 100 for correct answer, say 0 for incorrect answer, and say something from 1-100 for partially correct/incorrect answers.\n6. If the Question reqires descriptive answer instead of a decisive direct answer, then give a score between 1-100 based on your intelligence.\n7. But if the answer to the Question is decisive and can be labeled as Correct/Incorrect, say either 100 (for correct) and 0 (for incorrect).\n8. Only return a number from 0 to 100 depending on the answer, don't say anything else at all.", 100, 0.1)
         #ans = NpromptQA(list, f"This is a question: {qt};\n Evaluate answer to the question number {n}. Only evaluate Answer to the Question {n}, skip any other answers if available.\n And please take your time and be careful, do not make a mistake.\n Be as much precise as possible.", 100, 0.1)
         ans2 = jsonContent(ans.content)
+        score = str(ans2)
         print(ans2)
-        if ("0" in str(ans2)):
-            cor = False
-        else:
-            cor = True
-        if (cor == False):
-            cs1 = NpromptQA(list, f"This is a question: {qt}; And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 3 lines. And, please take your time but do it carefully.", 300, 0.5)
-            conclusion = jsonContent(cs1.content)
-        if (cor == False):
-            cs2 = NpromptQA(list, f"This is a question: {qt}; And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 100 words. And, please take your time but do it carefully.", 1000, 0.8)
-            details = jsonContent(cs2.content)
-        topic1 = NpromptQA(list, f"This is a question: {qt}; What is the topic of this question? Just say the topic. Don't say anything else.", 100, 0.3)
-        topic = jsonContent(topic1.content)
+        if ("100" not in score):
+            if ("0" == score):
+                cs1 = NpromptQA(list, f"This is a question: {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 2 lines. And, please take your time but do it carefully.", 500, 0.5)
+                conclusion = jsonContent(cs1.content)
+                cs2 = NpromptQA(list, f"This is a question: {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 100 words. And, please take your time but do it carefully.", 1000, 0.8)
+                details = jsonContent(cs2.content)
+            else:
+                cs1 = NpromptQA(list, f"This is a question: {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is right and what is wrong about the answer to the question number {n} in 2 lines. And, please take your time but do it carefully.", 500, 0.5)
+                conclusion = jsonContent(cs1.content)
+                cs2 = NpromptQA(list, f"This is a question: {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is right and what is wrong about the answer to the question number {n} in 100 words. And, please take your time but do it carefully.", 1000, 0.8)
+                details = jsonContent(cs2.content)
+        topic = eobj["sub_subject"]
         results.objects.create(
             exam_serial = es,
             question_text = qt,
-            correct = cor,
+            score = int(score),
             conclusion = conclusion,
             details = details,
             qs_topic=topic
         )
-    return HttpResponse("<H1>Your answer script has been evaluated. Go to Statistics page to see it.</H1>")
+    return HttpResponse("<H1>Your answer script has been evaluated. Go to <a href = '/stats/'>Statistics page</a> to see it.</H1>")
 
 def save_values(request):
     if request.method == 'POST':
@@ -83,29 +94,9 @@ def save_values(request):
                 image_data.save()
         stats = exam_stats.objects.create()
         stats.save()
-        return HttpResponse("<H1>Success!</H1>")
+        return redirect('evaluate')
     return HttpResponse("<H1>Error</H1>")
 
-
-def image_list(request):
-    images = os.listdir('media/images')
-    return render(request, 'image_list.html', {'images': images})
-
-def upload_images(request):
-    if request.method == 'POST':
-        #title = request.POST.get('title')
-        images = request.FILES.getlist('images')  # Get list of uploaded files
-
-        for image in images:
-            # Create a new Image object for each uploaded file and save it
-            Image.objects.create(title="", image_file=image)
-
-        return redirect('upload_success')
-    else:
-        return render(request, 'upload_images.html')
-
-def upload_success(request):
-    return render(request, 'upload_success.html')
 
 def exam_form(request):
     if request.method == 'POST':
@@ -117,6 +108,7 @@ def exam_form(request):
         num_questions = request.POST.get('num_questions')
         typeqs = request.POST.get('typeqs')
         language = request.POST.get('language')
+        instruction = request.POST.get('instruction')
 
         exam_serial = len(exam_stats.objects.all().values()) + 1
 
@@ -133,7 +125,8 @@ def exam_form(request):
             num_questions=num_questions,
             typeqs=typeqs,
             language=language,
-            exam_serial=exam_serial
+            exam_serial=exam_serial,
+            instruction=instruction
         )
 
         # Set session variable to indicate exam submission
@@ -143,6 +136,7 @@ def exam_form(request):
         return HttpResponseRedirect('/success/')  # Change the URL as needed
 
     # If not a POST request, render the exam form template
+    #forceQuitHandler()
     return render(request, 'exam_form.html')
 
 def success_page(request):
@@ -156,8 +150,8 @@ def success_page(request):
     latest_exam = Exam.objects.latest('id')
 
     # Pass necessary data to the template
-    questions = GenerateQuestions(latest_exam.subject, latest_exam.sub_subject, latest_exam.difficulty, latest_exam.edu_level, latest_exam.num_questions, latest_exam.language, latest_exam.typeqs)
-
+    questions = GenerateQuestions(latest_exam.subject, latest_exam.sub_subject, latest_exam.difficulty, latest_exam.edu_level, latest_exam.num_questions, latest_exam.language, latest_exam.typeqs, latest_exam.instruction)
+    #forceQuitHandler()
     for qs in questions:
         Question.objects.create(
             exam_serial=len(exam_stats.objects.all().values()) + 1,
@@ -189,33 +183,3 @@ def submit_questions(request):
         last_n_images = get_last_n_images('media/images', N)
         return render(request, 'image_list.html', {'images': last_n_images})
     return HttpResponse("<H1>Error</H1>")
-
-
-def image_upload(request):
-    if request.method == 'POST':
-        image = request.FILES.get('image')
-        uploaded_image = UploadedImage.objects.create(image=image)
-        uploaded_image.save()
-        return redirect('image_upload')
-
-    return render(request, 'image_upload.html')
-"""
-def upload_images(request):
-    if request.method == 'POST':
-        form = QuestionForm(request.POST, request.FILES)
-        if form.is_valid():
-            # Save the question text
-            question_text = form.cleaned_data['question_text']
-            question = Question.objects.create(question_text=question_text)
-            
-            # Save the uploaded images
-            images = request.FILES.getlist('images')
-            for image in images:
-                question.answer_images.create(image=image)
-            
-            return redirect('submit-page')  # Redirect to success page or any other page
-    else:
-        form = QuestionForm()
-    return render(request, 'image_upload.html', {'form': form})
-
-"""
