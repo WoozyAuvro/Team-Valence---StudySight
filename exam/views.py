@@ -7,6 +7,7 @@ import os
 from .models import Exam, Question, ImageData, exam_stats, results
 from django.http import HttpResponseRedirect, HttpResponse
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from .AI import NpromptQA, promptQA, GenerateQuestions, jsonContent, here
 
 
@@ -39,6 +40,7 @@ def get_last_n_images(folder_path, n):
     return last_n_images
 
 def evaluate(request):
+    user = request.user  # Get the current authenticated user
     es = len(exam_stats.objects.all().values())
     questions = Question.objects.filter(exam_serial=es).values()
     eobj = Exam.objects.filter(exam_serial=es).values()[0]
@@ -75,11 +77,12 @@ def evaluate(request):
                 details = jsonContent(cs2.content)
         topic = eobj["sub_subject"]
         results.objects.create(
-            exam_serial = es,
-            question_text = qt,
-            score = int(score),
-            conclusion = conclusion,
-            details = details,
+            user=user,  # Associate the result with the current user
+            exam_serial=es,
+            question_text=qt,
+            score=int(score),
+            conclusion=conclusion,
+            details=details,
             qs_topic=topic
         )
     return HttpResponse("<H1>Your answer script has been evaluated. Go to <a href = '/stats/'>Statistics page</a> to see it.</H1>")
@@ -98,6 +101,7 @@ def save_values(request):
     return HttpResponse("<H1>Error</H1>")
 
 
+@login_required(login_url='/user/login')
 def exam_form(request):
     if request.method == 'POST':
         # Extract form data
