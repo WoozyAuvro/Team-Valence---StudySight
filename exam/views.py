@@ -31,9 +31,10 @@ def get_last_n_images(folder_path, n):
     return last_n_images
 
 def evaluate(request):
+    user = request.user  # Get the current authenticated user
     es = len(exam_stats.objects.all().values())
     questions = Question.objects.filter(exam_serial=es).values()
-    
+
     n = 0
     for qs in questions:
         imgqs = ImageData.objects.filter(value__contains=str(n+1), exam_serial=es).values()
@@ -65,13 +66,15 @@ def evaluate(request):
         topic1 = NpromptQA(list, f"This is a question: {qt}; What is the topic of this question? Just say the topic. Don't say anything else.", 100, 0.3)
         topic = jsonContent(topic1.content)
         results.objects.create(
-            exam_serial = es,
-            question_text = qt,
-            correct = cor,
-            conclusion = conclusion,
-            details = details,
+            user=user,  # Associate the result with the current user
+            exam_serial=es,
+            question_text=qt,
+            correct=cor,
+            conclusion=conclusion,
+            details=details,
             qs_topic=topic
         )
+    return redirect("/stats")
     return HttpResponse("<H1>Your answer script has been evaluated. Go to Statistics page to see it.</H1>")
 
 def save_values(request):
@@ -84,6 +87,7 @@ def save_values(request):
                 image_data.save()
         stats = exam_stats.objects.create()
         stats.save()
+        return redirect("/stats")
         return HttpResponse("<H1>Success!</H1>")
     return HttpResponse("<H1>Error</H1>")
 
