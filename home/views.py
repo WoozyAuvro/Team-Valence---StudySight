@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 @login_required(login_url='/user/login')
 def homepage(request):
     template = loader.get_template('home.html')
-    return HttpResponse(template.render())
-
+    return render(request, 'home.html')
+@login_required(login_url='/user/login')
 def hum(request):
     return redirect('/')
