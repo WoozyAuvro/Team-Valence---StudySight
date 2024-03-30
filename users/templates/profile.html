@@ -64,6 +64,7 @@
                     <h5 class="card-title">{{request.user}}</h5>
                     <p class="card-text">Email: {{request.user.email}}</p>
                     <p class="card-text">Name: {{request.user.first_name}} {{request.user.last_name}}</p>
+                    <p class="card-text">ID: {{ID}}</p>
                     <a href="/stats" class="btn btn-primary">Check Stats</a>
                     <a href="/stats" class="btn btn-primary">Edit Profile</a>
                 </div>
@@ -71,7 +72,19 @@
         </div>
     </div>
 </div>
-
+<div class="container mt-5">
+    <h2>Exam Results</h2>
+{% if user_results %}
+    <ul>
+    {% for result in user_results %}
+        <li>Question: {{ result.question_text }}, Correct: {{ result.correct }}</li>
+        <!-- Add other result information as needed -->
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No exam results found.</p>
+{% endif %}
+</div>
 <!-- Bootstrap JS (Optional) -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
