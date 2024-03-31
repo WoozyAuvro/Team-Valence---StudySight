@@ -42,11 +42,11 @@ def get_last_n_images(folder_path, n):
 def evaluate(request):
     user = request.user  # Get the current authenticated user
     es = len(exam_stats.objects.all().values())
-    questions = Question.objects.filter(exam_serial=es).values()
-    eobj = Exam.objects.filter(exam_serial=es).values()[0]
+    questions = Question.objects.filter(exam_serial=es, user=user).values()
+    eobj = Exam.objects.filter(exam_serial=es, user=user).values()[0]
     n = 0
     for qs in questions:
-        imgqs = ImageData.objects.filter(value__contains=str(n+1), exam_serial=es).values()
+        imgqs = ImageData.objects.filter(value__contains=str(n+1), exam_serial=es, user=user).values()
         n=n+1
         list = [None]*len(imgqs)
         cor = True
@@ -96,17 +96,19 @@ def evaluate(request):
             details=details,
             qs_topic=topic
         )
+    return redirect("/stats/")
     return HttpResponse("<H1>Your answer script has been evaluated. Go to <a href = '/stats/'>Statistics page</a> to see it.</H1>")
-
+@login_required(login_url='/user/login')
 def save_values(request):
+    user = request.user
     if request.method == 'POST':
         for key, value in request.POST.items():
             if key.startswith('value_'):
                 image_index = int(key.split('_')[1])
                 image_filename = request.POST.get(f'image_{image_index}')
-                image_data = ImageData(exam_serial = len(exam_stats.objects.all().values()) + 1,image=image_filename, value=value)
+                image_data = ImageData(exam_serial = len(exam_stats.objects.all().values()) + 1,image=image_filename, value=value, user=user)
                 image_data.save()
-        stats = exam_stats.objects.create()
+        stats = exam_stats.objects.create(user=user)
         stats.save()
         return redirect('evaluate')
     return HttpResponse("<H1>Error</H1>")
@@ -114,6 +116,7 @@ def save_values(request):
 
 @login_required(login_url='/user/login')
 def exam_form(request):
+    user = request.user
     if request.method == 'POST':
         # Extract form data
         subject = request.POST.get('subject')
@@ -132,6 +135,7 @@ def exam_form(request):
 
         # Create and save Exam object
         exam = Exam.objects.create(
+            user=user,
             subject=subject,
             sub_subject=sub_subjects,
             edu_level=edu_level,
@@ -142,7 +146,8 @@ def exam_form(request):
             language=language,
             exam_serial=exam_serial,
             instruction=instruction
-        )
+            )
+            
 
         # Set session variable to indicate exam submission
         request.session['exam_submitted'] = True
@@ -155,6 +160,7 @@ def exam_form(request):
     return render(request, 'exam_form.html')
 
 def success_page(request):
+    user = request.user
     # Check if the 'exam_submitted' key exists in the session
     if not request.session.get('exam_submitted'):
         # If not, redirect the user to the exam form page
@@ -186,6 +192,7 @@ def success_page(request):
     return render(request, 'exam_success.html', context)
 
 def submit_questions(request):
+    user = request.user
     if request.method == 'POST':
         # Loop through the submitted form data to save each question along with image file names
         images = request.FILES.getlist('images')  # Get list of uploaded files
