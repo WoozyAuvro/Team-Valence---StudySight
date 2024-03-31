@@ -12,7 +12,10 @@ def getSector(user, serial, request):
     result = results.objects.filter(exam_serial=serial, user=user).values()
     i = 0
     marks = 0
-    examobj = Exam.objects.filter(exam_serial=serial, user=user).values()[0]
+    try:
+        examobj = Exam.objects.filter(exam_serial=serial, user=user).values()[0]
+    except:
+        return None
     for q in ls:
         r = result[i]
         i =  i+1
@@ -34,9 +37,10 @@ def statspage(request):
     user = request.user
     es_latest = len(exam_stats.objects.filter(user=user).all().values())
     sectors = []
-    for i in range(es_latest - 1, -1, -1):
-        s = getSector(user, i+1, request)
-        sectors.append(s)
+    for i in range(es_latest, 0, -1):
+        s = getSector(user=user, serial=(i+1), request=request)
+        if s is not None:
+            sectors.append(s)
 
     context = {
         "sectors": sectors

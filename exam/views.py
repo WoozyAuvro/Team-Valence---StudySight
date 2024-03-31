@@ -41,7 +41,7 @@ def get_last_n_images(folder_path, n):
 
 def evaluate(request):
     user = request.user  # Get the current authenticated user
-    es = len(exam_stats.objects.all().values())
+    es = len(exam_stats.objects.filter(user=user).all().values())
     questions = Question.objects.filter(exam_serial=es, user=user).values()
     eobj = Exam.objects.filter(exam_serial=es, user=user).values()[0]
     n = 0
@@ -106,7 +106,7 @@ def save_values(request):
             if key.startswith('value_'):
                 image_index = int(key.split('_')[1])
                 image_filename = request.POST.get(f'image_{image_index}')
-                image_data = ImageData(exam_serial = len(exam_stats.objects.all().values()) + 1,image=image_filename, value=value, user=user)
+                image_data = ImageData(exam_serial = len(exam_stats.objects.filter(user=user).all().values()) + 1,image=image_filename, value=value, user=user)
                 image_data.save()
         stats = exam_stats.objects.create(user=user)
         stats.save()
@@ -128,7 +128,7 @@ def exam_form(request):
         language = request.POST.get('language')
         instruction = request.POST.get('instruction')
 
-        exam_serial = len(exam_stats.objects.all().values()) + 1
+        exam_serial = len(exam_stats.objects.filter(user=user).all().values()) + 1
 
         # Concatenate all sub-subjects into a single field
         sub_subjects = ', '.join(request.POST.getlist('sub_subject'))
@@ -175,7 +175,8 @@ def success_page(request):
     #forceQuitHandler()
     for qs in questions:
         Question.objects.create(
-            exam_serial=len(exam_stats.objects.all().values()) + 1,
+            user = user,
+            exam_serial=len(exam_stats.objects.filter(user=user).all().values()) + 1,
             question_text=qs
         )
 
