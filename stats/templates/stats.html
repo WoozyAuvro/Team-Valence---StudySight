@@ -102,7 +102,7 @@
             <tbody>
                 {% for row in sector.table_data %}
                 <tr>
-                    <td>{{ row.question }}</td>
+                    <td>{{forloop.counter}}. {{ row.question }}</td>
                     <td>{{ row.score }}</td>
                     <td>{{ row.conclusion }}</td>
                     <td>{{ row.details }}</td>

@@ -64,7 +64,7 @@
     <div id="time-counter">00:00:00</div>
     {% for question in questions %}
     <div class="question-line">
-        <span>{{question}}</span>
+        <span>{{forloop.counter}}. {{question}}</span>
         <br>
     </div>
     {% endfor %}

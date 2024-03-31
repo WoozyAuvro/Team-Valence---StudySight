@@ -9,12 +9,12 @@ api_key = os.getenv("OPENAI_API_KEY")
 import re
 
 def split_paragraphs(input_string):
-    # Split the input string based on serial numbers (assuming serial numbers are integers)
-    paragraphs = re.split(r'(?<=\n)(?=\d+\.)', input_string)
-    
-    # Remove any leading or trailing whitespace from each paragraph
-    paragraphs = [paragraph.strip() for paragraph in paragraphs]
-    
+    # Remove content from the start of the string up to the first occurrence of a serial number "1"
+    input_string = re.sub(r'^.*?\b1\.\s*', '', input_string, flags=re.DOTALL)
+    # Split the remaining string into paragraphs based on serial numbers
+    paragraphs = re.split(r'\b\d+\.\s*', input_string)
+    # Remove empty strings from the list
+    paragraphs = [paragraph for paragraph in paragraphs if paragraph.strip()]
     return paragraphs
 
 def here():

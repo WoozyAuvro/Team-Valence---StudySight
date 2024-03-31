@@ -150,6 +150,26 @@
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add event listener to the "Add Sub-Subject" button
+        document.getElementById('add-sub-subject').addEventListener('click', function() {
+            // Create a new sub-subject input field
+            var subSubjectGroup = document.getElementById('sub-subject-group');
+            var newSubSubjectInput = document.createElement('input');
+            newSubSubjectInput.type = 'text';
+            newSubSubjectInput.name = 'sub_subject';
+            newSubSubjectInput.required = true;
+            newSubSubjectInput.classList.add('form-control');
+            newSubSubjectInput.placeholder = 'Enter Sub-Subject';
+            subSubjectGroup.appendChild(newSubSubjectInput);
+        });
+    });
+    // Check if the form submission button was clicked
+    document.querySelector('[name="exam_submit_button"]').addEventListener('click', function() {
+        // Set the 'exam_submitted' session variable
+        sessionStorage.setItem('exam_submitted', 'true');
+    });
+</script>
 </body>
 </html>
