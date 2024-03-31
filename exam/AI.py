@@ -133,12 +133,16 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
   client.api_key = api_key
   if instruction == "":
     instruction = "Nothing"
-  
+  extras = ""
+  if "English" in language or "english" in language:
+    langnote = ""
+  else:
+    langnote = f"\n6. Question must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language. But the serial number of each question must be in English, even if the rest of the output is in {language}"
   response = client.chat.completions.create(
   model="gpt-4-turbo-preview",
   messages=[
     {"role": "system", "content": f"You are a {subject} teacher of {grade}, specialized in {subsubject}"},
-    {"role": "user", "content": f"Instructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}.\n2. The output language will be in {language}.\n3. Do not type anything else except the questions.\n4. There will be exactly two lines gap between two consecutive questions.\n5. Each question must start with its serial number.\n6. Additional Instruction: {instruction}"}
+    {"role": "user", "content": f"Instructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}.\n2. Do not type anything else except the questions.\n3. There will be exactly two lines gap between two consecutive questions.\n4. Each question must start with its serial number.\n5. Questions should be compatible with {grade} level.{langnote}\nAdditional Instruction: {instruction}"}
   ]
 )
   full_qs = response.choices[0].message.content

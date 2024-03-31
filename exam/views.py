@@ -54,30 +54,37 @@ def evaluate(request):
         details = "-"
         topic = ""
         score = ""
+        topic = eobj["sub_subject"]
+        grade = eobj["edu_level"]
+        language = eobj["language"]
+        langnote = ""
+        if "English" in language or "english" in language:
+            langnote = ""
+        else:
+            langnote = f"Note: Output must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language."
         i = 0
         for x in imgqs:
             list[i] = "/media/images/" + x["image"]
             i=i+1
         qt = qs["question_text"]
-        ans = NpromptQA(list, f"This is a question from {topic}: {qt}\n And the provided image(s) contain the answer to question number {n}. Here are some instructions for you:\n1. Evaluate answer to the question number {n}.\n2. Only evaluate Answer to the Question {n}, skip any other answers if available.\n3. And please take your time and be careful, do not make a mistake.\n4. Try to be the most accurate.\n5. And, give a score between 0 to 100. Say 100 for correct answer, say 0 for incorrect answer, and say something from 1-100 for partially correct/incorrect answers.\n6. If the Question reqires descriptive answer instead of a decisive direct answer, then give a score between 1-100 based on your intelligence.\n7. But if the answer to the Question is decisive and can be labeled as Correct/Incorrect, say either 100 (for correct) and 0 (for incorrect).\n8. Only return a number from 0 to 100 depending on the answer's quality and accuracy, don't say anything else at all.", 100, 0.1)
+        ans = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt}\n And the provided image(s) contain the answer to question number {n}. Here are some instructions for you:\n1. Evaluate answer to the question number {n} based on answer's quality and its compatibility with {grade} level.\n2. Only evaluate Answer to the Question {n}, skip any other answers if available.\n3. And please take your time and be careful, do not make a mistake.\n4. Try to be the most accurate.\n5. And, give a score between 0 to 100. Say 100 for correct answer, say 0 for incorrect answer, and say something from 1-100 for partially correct/incorrect answers.\n6. If the Question reqires descriptive answer instead of a decisive direct answer, then give a score between 1-100 based on answer's quality and its compatibility with {grade} level.\n7. But if the answer to the Question is decisive and can be labeled as Correct/Incorrect, say either 100 (for correct) and 0 (for incorrect).\n8. Only return a number from 0 to 100 depending on the answer's quality, accuracy, and its alignment with {grade} level, don't say anything else at all.\n9. The student is of {grade} level, so consider it alongside answer's quality.\n Follow the instructions given to the best of your ability.", 100, 0.1)
         #ans = NpromptQA(list, f"This is a question: {qt};\n Evaluate answer to the question number {n}. Only evaluate Answer to the Question {n}, skip any other answers if available.\n And please take your time and be careful, do not make a mistake.\n Be as much precise as possible.", 100, 0.1)
         ans2 = jsonContent(ans.content)
         score = str(ans2)
-        print(ans2)
-        topic = eobj["sub_subject"]
+        
         if ("100" not in score):
             if ("0" == score):
-                cs1 = NpromptQA(list, f"This is a question from {topic}:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 2 lines. And, please take your time but do it carefully.", 500, 0.5)
+                cs1 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Give a brief description of 20-30 words regarding what is wrong about the answer to the question number {n}. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully.\n{langnote}", 1000, 0.5)
                 conclusion = jsonContent(cs1.content)
-                cs2 = NpromptQA(list, f"This is a question from {topic}:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is wrong about the answer to the question number {n} in 100 words. And, please take your time but do it carefully.", 1000, 0.8)
+                cs2 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students :{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Give a description of 70-100 words regarding what is wrong about the answer to the question number {n}. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully.{langnote}", 1000, 0.8)
                 details = jsonContent(cs2.content)
             else:
-                cs1 = NpromptQA(list, f"This is a question from {topic}:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is right and what is wrong about the answer to the question number {n} in 2 lines. And, please take your time but do it carefully.", 500, 0.5)
+                cs1 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Give a brief description of 20-30 words regarding what is right and what is wrong about the answer to the question number {n}, and where the student can improve. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully.{langnote}", 1000, 0.5)
                 conclusion = jsonContent(cs1.content)
-                cs2 = NpromptQA(list, f"This is a question from {topic}:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is right and what is wrong about the answer to the question number {n} in 100 words. And, please take your time but do it carefully.", 1000, 0.8)
+                cs2 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Give a description of 70-100 words regarding what is right and what is wrong about the answer to the question number {n}, and where the student can improve. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully. {langnote}", 1000, 0.8)
                 details = jsonContent(cs2.content)
         else:
-            cs1 = NpromptQA(list, f"This is a question from {topic}:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Explain what is good/charming about the answer to the question number {n} and why you liked tha answer in 2 lines. And, please take your time.", 500, 0.5)
+            cs1 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students:{n}. {qt};\n And the provided image(s) contain the answer to question number {n}. Give a brief description of 20-30 words regarding what is good about the answer to the question number {n} and why you liked the answer. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time. Note: the output should be in {langnote}", 1000, 0.5)
             conclusion = jsonContent(cs1.content)
         
         results.objects.create(
