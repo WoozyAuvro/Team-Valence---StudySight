@@ -3,6 +3,7 @@ from django.db import models
 from django.contrib.auth.models import User
 
 class Exam(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, default=User.objects.first)
     subject = models.CharField(max_length=100)
     sub_subject = models.CharField(max_length=100)
     edu_level = models.CharField(max_length=100)
@@ -15,6 +16,7 @@ class Exam(models.Model):
     instruction = models.TextField(default="Nothing")
 
 class Question(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, default=User.objects.first)
     exam_serial = models.IntegerField(default=1)
     question_text = models.TextField()
 
@@ -23,21 +25,20 @@ class Image(models.Model):
     image_file = models.ImageField(upload_to='images/')
 
 class ImageData(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, default=User.objects.first)
     exam_serial = models.IntegerField(default=1)
     image = models.ImageField(upload_to='images/')
     value = models.CharField(max_length=100)
 
 class exam_stats(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, default=User.objects.first)
     datetime = models.DateTimeField(auto_now=True)
 
 class results(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, default=None)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, default=User.objects.first)
     exam_serial = models.IntegerField(default=1)
     question_text = models.TextField()
     score = models.IntegerField(default=100)
     conclusion = models.TextField()
     details = models.TextField()
     qs_topic = models.CharField(max_length=100)
-
-
-

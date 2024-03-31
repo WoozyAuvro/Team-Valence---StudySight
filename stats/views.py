@@ -1,41 +1,41 @@
 from django.shortcuts import render
-from django.http import HttpResponse
+from django.http import HttpRequest, request
+from django.urls import reverse
+from django.contrib.auth.decorators import login_required
 from .sector import Sector
 from exam.models import Exam, exam_stats, ImageData, Question, results
 from exam.views import forceQuitHandler
 
-
-
-def getSector(serial):
-    ls = Question.objects.filter(exam_serial=serial).values()
+def getSector(user, serial, request):
+    ls = Question.objects.filter(exam_serial=serial, user=user).values()
     table_data = [None]*len(ls)
-    result = results.objects.filter(exam_serial=serial).values()
+    result = results.objects.filter(exam_serial=serial, user=user).values()
     i = 0
     marks = 0
-    examobj = Exam.objects.filter(exam_serial=serial).values()[0]
+    examobj = Exam.objects.filter(exam_serial=serial, user=user).values()[0]
     for q in ls:
         r = result[i]
         i =  i+1
-        imgqs = ImageData.objects.filter(value__contains=str(i), exam_serial=serial).values()
+        imgqs = ImageData.objects.filter(value__contains=str(i), exam_serial=serial, user=user).values()
         
         list = [None]*len(imgqs)
         n = 0
         for x in imgqs:
-            list[n] = "http://localhost:8000/media/images/" + x["image"]
+            list[n] = request.build_absolute_uri(f'/media/images/"{x["image"]}'.replace('"', ''))
             n=n+1
         marks = marks + int(r["score"])
         table_data[i-1] = Sector.TableData(q["question_text"], r["score"], r["conclusion"], r["details"], r["qs_topic"], list)
     marks = marks/len(ls)
-    exam_s = exam_stats.objects.all()[serial-1]
+    exam_s = exam_stats.objects.filter(user=user).all()[serial-1]
     return Sector(exam_s.datetime.strftime('%d-%m-%Y %H:%M:%S'), str(serial), marks, examobj["subject"] , examobj["sub_subject"], table_data)
 
-
+@login_required(login_url='/user/login')
 def statspage(request):
-    #forceQuitHandler()
-    es_latest = len(exam_stats.objects.all().values())
+    user = request.user
+    es_latest = len(exam_stats.objects.filter(user=user).all().values())
     sectors = []
     for i in range(es_latest - 1, -1, -1):
-        s = getSector(i+1)
+        s = getSector(user, i+1, request)
         sectors.append(s)
 
     context = {

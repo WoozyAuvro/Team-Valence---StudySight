@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-^l^%ws+kev@)_6!7pbjww97xbojk=^=a!0tbnc#-5d&7_=bt49
 DEBUG = True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.0.108', '07d8-59-153-102-27.ngrok-free.app']
-CSRF_TRUSTED_ORIGINS = ["https://07d8-59-153-102-27.ngrok-free.app", "http://192.168.0.108"]
+CSRF_TRUSTED_ORIGINS = ["https://07d8-59-153-102-27.ngrok-free.app", "http://192.168.0.108", "http://127.0.0.1"]
 
 # Application definition
 
