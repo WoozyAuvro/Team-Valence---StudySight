@@ -1,7 +1,9 @@
 from django.shortcuts import render
 from .ai import process_chatbot_input
 import base64
+from django.contrib.auth.decorators import login_required
 
+@login_required(login_url='/user/login')
 def chatbot(request):
     if request.method == 'POST':
         # Handle the POST request from the user
