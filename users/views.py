@@ -7,6 +7,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from .forms import UserRegistrationForm
 from exam.models import results as Results
+from exam.models import Exam
+import json
 
 def logout(request):
     user_logout(request)
@@ -15,11 +17,19 @@ def logout(request):
 
 @login_required(login_url='/user/login')
 def profile(request):
-    user_results = Results.objects.filter(user=request.user)
-    # Pass the exam results to the template
-    user_id = User.objects.get(username=request.user)
-    return render(request, "profile.html", {"user_results": user_results, "id":user_id})
-    return render(request, "profile.html")
+    user = request.user
+    exam_results = {}
+    
+    # Query the Exam model to get the subjects associated with each exam taken by the user
+    exams = Exam.objects.filter(user=user)
+    subjects = [exam.subject for exam in exams]
+
+    # Query the Results model to get the scores associated with each exam taken by the user
+    results = Results.objects.filter(user=user)
+    scores = [result.score for result in results]
+
+    # Pass the subjects and scores separately to the template
+    return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores)})
 
 from django.urls import reverse
 

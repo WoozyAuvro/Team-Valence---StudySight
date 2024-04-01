@@ -7,6 +7,7 @@
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <!-- Custom CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         /* Add any custom CSS styles here */
         /* Adjust the top margin to accommodate the fixed navbar */
@@ -16,6 +17,11 @@
   }
         body {
             margin-top: 70px;
+        }
+        .subj-name{
+            align-items: center;
+            text-align: center;
+            color: blue;
         }
     </style>
 </head>
@@ -64,7 +70,6 @@
                     <h5 class="card-title">{{request.user}}</h5>
                     <p class="card-text">Email: {{request.user.email}}</p>
                     <p class="card-text">Name: {{request.user.first_name}} {{request.user.last_name}}</p>
-                    <p class="card-text">ID: {{ID}}</p>
                     <a href="/stats" class="btn btn-primary">Check Stats</a>
                     <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&pp=ygUIcmlja3JvbGw%3D/stats" class="btn btn-primary">Edit Profile</a>
                 </div>
@@ -73,22 +78,107 @@
     </div>
 </div>
 <div class="container mt-5">
-    <h2>Exam Results</h2>
-{% if user_results %}
-    <ul>
-    {% for result in user_results %}
-        <li>Question: {{ result.question_text }}, Correct: {{ result.correct }}</li>
-        <!-- Add other result information as needed -->
-    {% endfor %}
-    </ul>
-{% else %}
-    <p>No exam results found.</p>
-{% endif %}
+    <h2>Exam Statistics</h2>
+    <!-- Chart containers -->
+    <div class="row">
+        <div class="col-md-6">
+            <canvas id="subjectsChart" width="400" height="400"></canvas>
+        </div>
+        <div class="col-md-6">
+            <canvas id="scoresChart" width="400" height="400"></canvas>
+        </div>
+        <br><br><br>
+    </div>
 </div>
+<br><br><br>
 <!-- Bootstrap JS (Optional) -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<!-- Chart creation script -->
+<script>
+    // Get exam results from Django template
+    var subjects = JSON.parse('{{ subjects | safe }}');
+    var scores = JSON.parse('{{ scores | safe }}');
+
+    // Process exam results to extract subjects and scores
+    var subjectsData = {};
+    var scoresData = scores;
+
+    // Populate subjectsData with subject counts
+    subjects.forEach(function(subject) {
+        if (!subjectsData[subject]) {
+            subjectsData[subject] = 0;
+        }
+        subjectsData[subject]++;
+    });
+
+    // Chart.js pie chart for subjects
+    var subjectsCanvas = document.getElementById('subjectsChart').getContext('2d');
+    var subjectsChart = new Chart(subjectsCanvas, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(subjectsData),
+            datasets: [{
+                data: Object.values(subjectsData),
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                    'rgba(255, 159, 64, 0.7)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            title: {
+                display: true,
+                text: 'Subjects Distribution'
+            }
+        }
+    });
+
+    // Chart.js line chart for scores
+    var scoresCanvas = document.getElementById('scoresChart').getContext('2d');
+    var scoresChart = new Chart(scoresCanvas, {
+        type: 'line',
+        data: {
+            labels: Array.from({ length: scoresData.length }, (_, i) => i + 1), // Generate labels from 1 to n
+            datasets: [{
+                label: 'Scores',
+                data: scoresData,
+                borderColor: 'rgba(255, 99, 132, 0.7)',
+                borderWidth: 1,
+                fill: false
+            }]
+        },
+        options: {
+            title: {
+                display: true,
+                text: 'Exam Scores'
+            },
+            scales: {
+                yAxes: [{
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Score'
+                    }
+                }],
+                xAxes: [{
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Question'
+                    }
+                }]
+            }
+        }
+    });
+</script>
+
+
 
 </body>
 </html>
