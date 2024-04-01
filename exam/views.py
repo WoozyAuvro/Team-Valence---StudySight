@@ -49,25 +49,24 @@ def evaluate(request):
         imgqs = ImageData.objects.filter(value__contains=str(n+1), exam_serial=es, user=user).values()
         n=n+1
         list = [None]*len(imgqs)
-        cor = True
         conclusion = "-"
         details = "-"
-        topic = ""
-        score = ""
         topic = eobj["sub_subject"]
         grade = eobj["edu_level"]
         language = eobj["language"]
-        langnote = ""
+
         if "English" in language or "english" in language:
             langnote = ""
+            langnote2 = ""
         else:
-            langnote = f"Note: Output must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language."
+            langnote = f"Note: Output must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language. Besides, the answer may contain {language} text, so first try to understand it properly."
+            langnote2 = f"The answer may contain {language} text, so first try to understand it properly."
         i = 0
         for x in imgqs:
             list[i] = "/media/images/" + x["image"]
             i=i+1
         qt = qs["question_text"]
-        ans = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt}\n And the provided image(s) contain the answer to question number {n}. Here are some instructions for you:\n1. Evaluate answer to the question number {n} based on answer's quality and its compatibility with {grade} level.\n2. Only evaluate Answer to the Question {n}, skip any other answers if available.\n3. And please take your time and be careful, do not make a mistake.\n4. Try to be the most accurate.\n5. And, give a score between 0 to 100. Say 100 for correct answer, say 0 for incorrect answer, and say something from 1-100 for partially correct/incorrect answers.\n6. If the Question reqires descriptive answer instead of a decisive direct answer, then give a score between 1-100 based on answer's quality and its compatibility with {grade} level.\n7. But if the answer to the Question is decisive and can be labeled as Correct/Incorrect, say either 100 (for correct) and 0 (for incorrect).\n8. Only return a number from 0 to 100 depending on the answer's quality, accuracy, and its alignment with {grade} level, don't say anything else at all.\n9. The student is of {grade} level, so consider it alongside answer's quality.\n Follow the instructions given to the best of your ability.", 100, 0.1)
+        ans = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt}\n And the provided image(s) contain the answer to question number {n}. Here are some instructions for you:\n1. Evaluate answer to the question number {n} based on answer's quality and its compatibility with {grade} level.\n2. Only evaluate Answer to the Question {n}, skip any other answers if available.\n3. And please take your time and be careful, do not make a mistake.\n4. Try to be the most accurate.\n5. And, give a score between 0 to 100. Say 100 for correct answer, say 0 for incorrect answer, and say something from 1-100 for partially correct/incorrect answers.\n6. If the Question reqires descriptive answer instead of a decisive direct answer, then give a score between 1-100 based on answer's quality and its compatibility with {grade} level.\n7. But if the answer to the Question is decisive and can be labeled as Correct/Incorrect, say either 100 (for correct) and 0 (for incorrect).\n8. Only return a number from 0 to 100 depending on the answer's quality, accuracy, and its alignment with {grade} level, don't say anything else at all.\n9. The student is of {grade} level, so consider it alongside answer's quality.\n{langnote2}\n Follow the instructions given to the best of your ability.", 100, 0.1)
         #ans = NpromptQA(list, f"This is a question: {qt};\n Evaluate answer to the question number {n}. Only evaluate Answer to the Question {n}, skip any other answers if available.\n And please take your time and be careful, do not make a mistake.\n Be as much precise as possible.", 100, 0.1)
         ans2 = jsonContent(ans.content)
         score = str(ans2)
@@ -97,7 +96,7 @@ def evaluate(request):
             qs_topic=topic
         )
     return redirect("/stats/")
-    return HttpResponse("<H1>Your answer script has been evaluated. Go to <a href = '/stats/'>Statistics page</a> to see it.</H1>")
+
 @login_required(login_url='/user/login')
 def save_values(request):
     user = request.user

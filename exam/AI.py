@@ -3,6 +3,8 @@ import requests
 import json
 from openai import OpenAI
 import os
+import pytesseract
+from PIL import Image
 # OpenAI API Key
 api_key = os.getenv("OPENAI_API_KEY")
 
@@ -14,6 +16,12 @@ def split_paragraphs(input_string):
     # Split the remaining string into paragraphs based on serial numbers
     paragraphs = re.split(r'\b\d+\.\s*', input_string)
     # Remove empty strings from the list
+    paragraphs = [paragraph for paragraph in paragraphs if paragraph.strip()]
+    return paragraphs
+
+def split_paragraphs_NonEnglish(text):
+    # Split the text into paragraphs based on double newlines
+    paragraphs = text.split("\n\n")
     paragraphs = [paragraph for paragraph in paragraphs if paragraph.strip()]
     return paragraphs
 
@@ -133,28 +141,52 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
   client.api_key = api_key
   if instruction == "":
     instruction = "Nothing"
-  extras = ""
+  serial_number = ""
+  if "English" in language or "english" in language:
+    serial_number = "Each question must start with its serial number."
+  else:
+    serial_number = "Questions must not start with a serial number. Directly start typing questions."
+
   if "English" in language or "english" in language:
     langnote = ""
   else:
-    langnote = f"\n6. Question must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language. But the serial number of each question must be in English, even if the rest of the output is in {language}"
+    langnote = f"\n6. Question must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language."
   response = client.chat.completions.create(
   model="gpt-4-turbo-preview",
   messages=[
     {"role": "system", "content": f"You are a {subject} teacher of {grade}, specialized in {subsubject}"},
-    {"role": "user", "content": f"Instructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}.\n2. Do not type anything else except the questions.\n3. There will be exactly two lines gap between two consecutive questions.\n4. Each question must start with its serial number.\n5. Questions should be compatible with {grade} level.{langnote}\nAdditional Instruction: {instruction}"}
+    {"role": "user", "content": f"Instructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}.\n2. Do not type anything else except the questions.\n3. There will be exactly two lines gap between two consecutive questions.\n4. {serial_number}\n5. Questions should be compatible with {grade} level.{langnote}\nAdditional Instruction: {instruction}"}
   ]
 )
   full_qs = response.choices[0].message.content
 
 # Split the input string into paragraphs based on the newline character
-  paragraphs = split_paragraphs(full_qs)
+  if "English" in language or "english" in language:
+    paragraphs = split_paragraphs(full_qs)
+  else:
+    paragraphs = split_paragraphs_NonEnglish(full_qs)
 
   return paragraphs
-"""
-output = GenerateQuestions("Chemistry", "Chemical Bond, Bond Energy, Lattice Energy", "Medium", "Grade 12", 7, "English", "Mathematical")
-for qs in output:
-  print(qs)
-"""
 
+
+
+def img_to_text(path):
+    image_path = path
+    img = Image.open(image_path)
+    os.environ['TESSDATA_PREFIX'] = 'D:/tesseract/tessdata'
+    recognized_text = pytesseract.image_to_string(img, lang='ben')
+
+    return recognized_text
+
+def gpt4Query(system, user):
+  client = OpenAI()
+  client.api_key = api_key
+  response = client.chat.completions.create(
+  model="gpt-4-turbo-preview",
+  messages=[
+    {"role": "system", "content": system},
+    {"role": "user", "content": user}
+  ]
+)
+  return response.choices[0].message.content
 
