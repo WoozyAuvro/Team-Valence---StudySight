@@ -18,19 +18,20 @@ def getSector(user, serial, request):
         return None
     for q in ls:
         r = result[i]
-        i =  i+1
-        imgqs = ImageData.objects.filter(value__contains=str(i), exam_serial=serial, user=user).values()
+        imgqs = ImageData.objects.filter(value__contains=str(i+1), exam_serial=serial, user=user).values()
         
-        list = [None]*len(imgqs)
-        n = 0
-        for x in imgqs:
-            list[n] = request.build_absolute_uri(f'/media/images/"{x["image"]}'.replace('"', ''))
-            n=n+1
-        marks = marks + int(r["score"])
-        table_data[i-1] = Sector.TableData(q["question_text"], r["score"], r["conclusion"], r["details"], r["qs_topic"], list)
-    marks = marks/len(ls)
+        img_urls = []
+        for img_data in imgqs:
+            img_url = request.build_absolute_uri('/media/images/') + img_data["image"]
+            img_urls.append(img_url)
+        
+        marks += int(r["score"])
+        table_data[i] = Sector.TableData(q["question_text"], r["score"], r["conclusion"], r["details"], r["qs_topic"], img_urls)
+        i += 1
+        
+    marks /= len(ls)
     exam_s = exam_stats.objects.filter(user=user).all()[serial-1]
-    return Sector(exam_s.datetime.strftime('%d-%m-%Y %H:%M:%S'), str(serial), marks, examobj["subject"] , examobj["sub_subject"], table_data)
+    return Sector(exam_s.datetime.strftime('%d-%m-%Y %H:%M:%S'), str(serial), marks, examobj["subject"], examobj["sub_subject"], table_data)
 
 @login_required(login_url='/user/login')
 def statspage(request):
@@ -38,7 +39,7 @@ def statspage(request):
     es_latest = len(exam_stats.objects.filter(user=user).all().values())
     sectors = []
     for i in range(es_latest, 0, -1):
-        s = getSector(user=user, serial=(i+1), request=request)
+        s = getSector(user=user, serial=i, request=request)
         if s is not None:
             sectors.append(s)
 
