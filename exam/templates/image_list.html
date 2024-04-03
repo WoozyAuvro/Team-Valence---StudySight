@@ -2,10 +2,12 @@
 
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Image List</title>
+<head>
+  {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image List</title>
     <style>
       body {
         font-family: Arial, sans-serif;
@@ -67,6 +69,21 @@
       .image-container button[type="submit"]:hover {
         background-color: #45a049;
       }
+      .loading-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(76, 175, 80, 0.9);
+    color: white;
+    padding: 20px;
+    border-radius: 5px;
+    z-index: 1000;
+}
+
+.hidden {
+    display: none;
+}
       .image-container .image-item .image-name {
         padding: 10px;
         text-align: center;
@@ -96,46 +113,67 @@
         background-color: #45a049; /* Darker green */
       }
     </style>
-  </head>
-  <body>
-    <h1>Enter Q/A Serial Number that each of the Images contain</h1>
-    <p>
-      1. If one image contains multiple answers, write down all the Q/A serial
-      numbers in the field of that specific image.
-    </p>
-    <p>
-      2. If multiple images contain answer to one question, write down that Q/A
-      serial number in the fields of all relevant images.
-    </p>
-    <form method="post" action="{% url 'save_values' %}">
-        <center>
-            <button class="custom-button" type="submit">Submit Answers</button>
-          </center>
-      {% csrf_token %}
-      <div class="image-container">
-        {% for image in images %}
-        <div class="image-item">
-          <img
-            src="http://localhost:8000/media/images/{{image}}"
-            alt="{{ image }}"
-          />
-          <div class="image-name">
-            <span>{{ image }}</span>
-          </div>
-          <input
-            type="hidden"
-            name="image_{{ forloop.counter }}"
-            value="{{ image }}"
-          >
-          <input
-            type="text"
-            name="value_{{ forloop.counter }}"
-            placeholder="Enter Question Number for {{ image }}"
-          required>
+</head>
+<body>
+  <h1>Enter Q/A Serial Number that each of the Images contain</h1>
+  <p>1. If one image contains multiple answers, write down all the Q/A serial numbers in the field of that specific image.</p>
+  <p>2. If multiple images contain the answer to one question, write down that Q/A serial number in the fields of all relevant images.</p>
+  <form method="post" action="{% url 'save_values' %}" id="image-form">
+    <center>
+      <button class="custom-button" type="submit" id="submit-button">Submit Answers</button>
+    </center>
+    {% csrf_token %}
+    <div class="image-container">
+      {% for image in images %}
+      <div class="image-item">
+        <img
+          src="/media/images/{{image}}"
+          alt="{{ image }}"
+        />
+        <div class="image-name">
+          <span>{{ image }}</span>
         </div>
-        {% endfor %}
+        <input
+          type="hidden"
+          name="image_{{ forloop.counter }}"
+          value="{{ image }}"
+        >
+        <input
+          type="text"
+          name="value_{{ forloop.counter }}"
+          placeholder="Enter Question Number for {{ image }}"
+          required
+        >
       </div>
-      
-    </form>
-  </body>
+      {% endfor %}
+    </div>
+  </form>
+  <div id="loading-message" class="loading-message hidden">
+    Evaluating...
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Function to show loading message
+      function showLoadingMessage() {
+        document.getElementById('loading-message').classList.remove('hidden');
+      }
+
+      // Function to hide loading message
+      function hideLoadingMessage() {
+        document.getElementById('loading-message').classList.add('hidden');
+      }
+
+      // Add event listener to the submit button
+      document.getElementById('submit-button').addEventListener('click', function() {
+        // Show loading message when the submit button is clicked
+        showLoadingMessage();
+      });
+
+      // Hide loading message when the page finishes loading
+      window.addEventListener('load', function() {
+        hideLoadingMessage();
+      });
+    });
+  </script>
+</body>
 </html>

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Profile</title>
@@ -72,7 +74,7 @@
                 <div class="card-body">
                     <h5 class="card-title">{{request.user}}</h5>
                     <p class="card-text">Email: {{request.user.email}}</p>
-                    <p class="card-text">Name: {{request.user.first_name}} {{request.user.last_name}}</p>
+                    <p class="card-text">Exam Average: {{avg}}</p>
                     <a href="/stats" class="btn btn-primary">Check Stats</a>
                     <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&pp=ygUIcmlja3JvbGw%3D/stats" class="btn btn-primary">Edit Profile</a>
                 </div>

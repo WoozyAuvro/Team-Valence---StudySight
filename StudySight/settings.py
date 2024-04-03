@@ -61,7 +61,7 @@ ROOT_URLCONF = 'StudySight.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR, 'testreact/build'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -74,8 +74,10 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'StudySight.wsgi.application'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+WSGI_APPLICATION = 'StudySight.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
@@ -126,6 +128,7 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'users\static'),
     os.path.join(BASE_DIR, 'assistant\static'),
+    os.path.join(BASE_DIR, 'static'),
     #r'F:\cOdiNg\django\react-django-tutorial\mysite\main\static',
  ]
 

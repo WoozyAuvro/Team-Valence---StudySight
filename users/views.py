@@ -9,6 +9,7 @@ from .forms import UserRegistrationForm
 from exam.models import results as Results
 from exam.models import Exam
 import json
+from django.db.models import Avg
 
 def logout(request):
     user_logout(request)
@@ -27,9 +28,9 @@ def profile(request):
     # Query the Results model to get the scores associated with each exam taken by the user
     results = Results.objects.filter(user=user)
     scores = [result.score for result in results]
-
+    avg_score = results.aggregate(Avg('score'))['score__avg']
     # Pass the subjects and scores separately to the template
-    return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores)})
+    return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avg_score})
 
 from django.urls import reverse
 

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exam Form</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <style>
         /* Basic styling for form elements */
@@ -56,6 +58,21 @@
     border-left: 2px solid rgb(255, 255, 255);
     height: 40px;
   }
+  .loading-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #007bff; /* Changed to blue */
+    color: white;
+    padding: 20px;
+    border-radius: 10px; /* Increased border-radius */
+    z-index: 1000;
+}
+
+.hidden {
+    display: none;
+}
         .navbarNav{
             margin-right: 10px;
             margin-left: 600px;
@@ -155,10 +172,36 @@
             <label for="num_questions">Number of Questions</label>
             <input type="number" id="num_questions" name="num_questions" required>
         </div>
-        <button type="submit">Submit</button>
+        <button id='submit-button' type="submit">Submit</button>
     </form>
+    <div id="loading-message" class="loading-message hidden">
+        Generating...
+      </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Function to show loading message
+        function showLoadingMessage() {
+            document.getElementById('loading-message').classList.remove('hidden');
+        }
 
+        // Function to hide loading message
+        function hideLoadingMessage() {
+            document.getElementById('loading-message').classList.add('hidden');
+        }
+
+        // Add event listener to the submit button
+        document.getElementById('submit-button').addEventListener('click', function() {
+            // Show loading message when the submit button is clicked
+            showLoadingMessage();
+        });
+
+        // Hide loading message when the page finishes loading
+        window.addEventListener('load', function() {
+            hideLoadingMessage();
+        });
+    });
+</script>
 <!-- Bootstrap JS (Optional) -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
