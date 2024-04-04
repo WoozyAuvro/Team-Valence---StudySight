@@ -45,8 +45,11 @@ def upload_pdf(request):
     if request.method == 'POST':
         form = PDFDocumentForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
-            return redirect('profile')
+            pdf_user = form.save(commit=False)
+            pdf_user.user = request.user
+            pdf_user.save()
+            messages.success(request, "PDF uploaded. You can check it out in Assistant and Exam Form")
+            return redirect('/user/profile')
     else:
         form = PDFDocumentForm()
     return render(request, 'profile.html', {'form': form})
