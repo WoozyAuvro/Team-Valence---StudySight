@@ -14,7 +14,7 @@ def split_paragraphs(input_string):
     # Remove content from the start of the string up to the first occurrence of a serial number "1"
     input_string = re.sub(r'^.*?\b1\.\s*', '', input_string, flags=re.DOTALL)
     # Split the remaining string into paragraphs based on serial numbers
-    paragraphs = re.split(r'\b\d+\.\s*', input_string)
+    paragraphs = re.split(r'\n(?=\d+\.\s*)', input_string)
     # Remove empty strings from the list
     paragraphs = [paragraph for paragraph in paragraphs if paragraph.strip()]
     return paragraphs
@@ -145,7 +145,7 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
   if "English" in language or "english" in language:
     serial_number = "Each question must start with its serial number."
   else:
-    serial_number = "Questions must not start with a serial number. Directly start typing questions."
+    serial_number = f"Each question must start with its serial number. The serial number must be in English although the output will be in {language}"
 
   if "English" in language or "english" in language:
     langnote = ""
@@ -160,11 +160,10 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
 )
   full_qs = response.choices[0].message.content
 
-# Split the input string into paragraphs based on the newline character
-  if "English" in language or "english" in language:
-    paragraphs = split_paragraphs(full_qs)
-  else:
-    paragraphs = split_paragraphs_NonEnglish(full_qs)
+# Split the input string into paragraphs based on the newline characte
+  p = split_paragraphs(full_qs)
+  p[0] = "1. " + p[0]
+  paragraphs = p
 
   return paragraphs
 
