@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exam Form</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <style>
         /* Basic styling for form elements */
@@ -19,10 +21,9 @@
             background-color: #f9f9f9;
         }
         .nav-container {
-            padding-right: 15px;
-            padding-left: 15px;
-            margin-right: auto;
-            margin-left: auto;
+            
+            margin-right: 10px;
+            margin-left: 10px;
         }
         .form-group {
             margin-bottom: 20px;
@@ -57,43 +58,62 @@
     border-left: 2px solid rgb(255, 255, 255);
     height: 40px;
   }
+  .loading-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #007bff; /* Changed to blue */
+    color: white;
+    padding: 20px;
+    border-radius: 10px; /* Increased border-radius */
+    z-index: 1000;
+}
+
+.hidden {
+    display: none;
+}
+        .navbarNav{
+            margin-right: 10px;
+            margin-left: 600px;
+        }
     </style>
 </head>
 <body>
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
-    <div class="nav-container" style="background-color: #343A40;">
-        <a class="navbar-brand" href="#">StudySight</a>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <li class="nav-item"><a class="navbar-brand" href="#">StudySight</a></li>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ml-auto">
-                <li class="nav-item active">
-                    <a class="nav-link" href="#">Hello! {{request.user}} <span class="sr-only">(current)</span></a>
+                <ul class="navbar-nav ml-auto">  
+                  <li class="nav-item active">
+                    <a class="nav-link">Hello! {{request.user}} <span class="sr-only">(current)</span></a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/home/">Home</a>
-                </li>
-                <li class="nav-item active">
-                    <a class="nav-link" href="/exam/">Exam <span class="sr-only">(current)</span></a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/stats/">Stats</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/user/profile">Profile</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/assistant/">Assistant</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/logout/">LogOut</a>
-                </li>
-            </ul>
+                <div class="vl"></div>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home <span class="sr-only">(current)</span></a>
+                    </li>
+                    <li class="nav-item active">
+                        <a class="nav-link" href="/exam/">Exam</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" href="/stats/">Stats</a>
+                  </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/profile">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/assistant">Assistant</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" href="/logout/">LogOut</a>
+                  </li>
+                </ul>
+            </div>
         </div>
     </div>
-</nav>
+    </nav>
 <br>
 <br>
 <br>
@@ -152,10 +172,36 @@
             <label for="num_questions">Number of Questions</label>
             <input type="number" id="num_questions" name="num_questions" required>
         </div>
-        <button type="submit">Submit</button>
+        <button id='submit-button' type="submit">Submit</button>
     </form>
+    <div id="loading-message" class="loading-message hidden">
+        Generating...
+      </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Function to show loading message
+        function showLoadingMessage() {
+            document.getElementById('loading-message').classList.remove('hidden');
+        }
 
+        // Function to hide loading message
+        function hideLoadingMessage() {
+            document.getElementById('loading-message').classList.add('hidden');
+        }
+
+        // Add event listener to the submit button
+        document.getElementById('submit-button').addEventListener('click', function() {
+            // Show loading message when the submit button is clicked
+            showLoadingMessage();
+        });
+
+        // Hide loading message when the page finishes loading
+        window.addEventListener('load', function() {
+            hideLoadingMessage();
+        });
+    });
+</script>
 <!-- Bootstrap JS (Optional) -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>

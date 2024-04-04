@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Profile</title>
@@ -22,6 +24,10 @@
             align-items: center;
             text-align: center;
             color: blue;
+        }
+        .forom{
+            opacity: 10;
+            background-color: aqua;
         }
     </style>
 </head>
@@ -70,9 +76,27 @@
         <div class="col-md-6">
             <div class="card">
                 <div class="card-body">
+                    {% for message in messages %}
+                    <label style="color: rgb(51, 168, 51);">{{message}}</label>
+                    {% endfor %}
                     <h5 class="card-title">{{request.user}}</h5>
                     <p class="card-text">Email: {{request.user.email}}</p>
-                    <p class="card-text">Name: {{request.user.first_name}} {{request.user.last_name}}</p>
+                    <p class="card-text">Exam Average: {{avg}}</p>
+                    <hr>
+                    <div class="container">
+                    <h3>Upload your PDF</h3>
+                    <p class="card-text">
+                        <form method="post" enctype="multipart/form-data" action="/user/upload/">
+                            {% csrf_token %}
+                            {{form}}
+                            <input type="file" class='btn-primary'name="pdf_file" accept=".pdf" required>
+                            
+                            <button type="submit" class="btn btn-secondary">Upload</button>
+                        </form>
+                        </p>
+                        <hr>
+                        <br>
+                        </div>
                     <a href="/stats" class="btn btn-primary">Check Stats</a>
                     <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&pp=ygUIcmlja3JvbGw%3D/stats" class="btn btn-primary">Edit Profile</a>
                 </div>

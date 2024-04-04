@@ -4,8 +4,13 @@ from django.template import loader
 from django.contrib.auth.decorators import login_required
 #@login_required(login_url='/user/login')
 def homepage(request):
-    template = loader.get_template('home.html')
-    return render(request, 'home.html')
+    user_agent = request.META.get('HTTP_USER_AGENT', '')
+    is_android = 'Android' in user_agent
+
+    if is_android:
+        return render(request, 'andro-home.html')
+    else:
+        return render(request, 'home.html')
 #@login_required(login_url='/user/login')
 def hum(request):
     return redirect('/')

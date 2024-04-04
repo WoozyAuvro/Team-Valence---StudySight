@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Statistics</title>
+{% load static %}
+<link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon"> />
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<style>
+    .vl {
+    border-left: 2px solid rgb(255, 255, 255);
+    height: 40px;
+  }
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+    .container-fluid{
+        max-width: 80%;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    .container {
+        max-width: 80%;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+        text-align: center;
+    }
+    .sector {
+        margin-top: 20px;
+        border-top: 1px solid #ccc;
+        padding-top: 20px;
+        position: relative;
+    }
+    .datetime {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 24px;
+        color: #777;
+    }
+    .details {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 24px;
+        color: #777;
+    }
+    .info {
+        margin-bottom: 20px;
+        font-size: 24px
+    }
+    .exam {
+        position: absolute;
+        top: 45px;
+        right: 10px;
+        font-size: 24px;
+        color: #777;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    th, td {
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+    .image-column {
+        width: 50%; /* Adjust the width as needed */
+    }
+    img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: auto;
+        max-height: 100px; /* Adjust the maximum height of the image */
+        transition: transform 0.3s ease; /* Add transition for smooth animation */
+        transform-origin: center center;
+    }
+    img:hover {
+        transform: scale(5); /* Increase the size of the image on hover */
+    }
+</style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <a class="navbar-brand" href="/">StudySight</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item active">
+                    <a class="nav-link">Hello! {{request.user}} <span class="sr-only">(current)</span></a>
+                </li>
+                <div class="vl"></div>
+                <li class="nav-item">
+                    <a class="nav-link" href="/home/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/exam/">Exam</a>
+                </li>
+                <li class="nav-item active">
+                    <a class="nav-link" href="/stats/">Stats</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/user/profile">Profile</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/assistant/">Assistant</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/logout/">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+<br><br><br>
+<div class="container-fluid">
+    <h1>Statistics</h1>
+    {% for sector in sectors %}
+    <div class="sector">
+        <div class="datetime">{{ sector.date_time }}</div>
+        <div class="exam">Exam Serial: {{ sector.exam_serial }}</div>
+        <div class="info">
+            <p>Exam Mean Score: {{ sector.exam_marks }}<br>
+            <p>Subject: {{ sector.subject }}<br>
+            <p>Sub-Subject: {{ sector.sub_subject }}</p>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Score</th>
+                    <th>Conclusion</th>
+                    <th>Details</th>
+                    <th>Question Topic</th>
+                    <th>Images</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sector.table_data %}
+                <tr>
+                    <td>{{forloop.counter}}. {{ row.question }}</td>
+                    <td>{{ row.score }}</td>
+                    <td>{{ row.conclusion }}</td>
+                    <td>{{ row.details }}</td>
+                    <td>{{ row.question_topic }}</td>
+                    <td>
+                        {% for image in row.images %}
+                        <img src="{{ image }}" alt="Image">
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</div>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -46,5 +46,10 @@ def statspage(request):
     context = {
         "sectors": sectors
     }
+    user_agent = request.META.get('HTTP_USER_AGENT', '')
+    is_android = 'Android' in user_agent
+    if is_android:
     # Render the success page template with data
-    return render(request, 'stats.html', context)
+        return render(request, 'stats.html', context)
+    else:
+        return render(request, 'stats-m.html', context)

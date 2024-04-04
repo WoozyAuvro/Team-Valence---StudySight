@@ -126,7 +126,7 @@ def save_values(request):
                 image_data.save()
         stats = exam_stats.objects.create(user=user)
         stats.save()
-        return redirect('evaluate')
+        return redirect('/evaluate')
     return HttpResponse("<H1>Error</H1>")
 
 

@@ -1,35 +1,32 @@
 <!DOCTYPE html>
 <html>
 <head>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <title>Assistant</title>
     <style>
-        /* Adjust form styling */
-        #chatbot-form {
-            margin-top: 20px; /* Add top margin to create space between navbar and form */
-            margin-bottom: 20px; /* Add bottom margin if necessary */
-        }
-
         /* Optional: Adjust spacing between form elements */
         #chatbot-form p {
             margin-bottom: 10px;
         }
         #response_container {
             font-size: large;
-    line-height: 1.5;
-    font-family: Arial, Helvetica, sans-serif;
-    color: #333;
-    max-width: 600px;
-    margin: 50px auto;
-    padding: 20px;
-    background-color: #fdebeb;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            line-height: 1.5;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #333;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #fff6f6c0;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
         .vl {
-    border-left: 2px solid rgb(255, 255, 255);
-    height: 40px;
-  }
+      border-left: 2px solid rgb(255, 255, 255);
+      height: 40px;
+    }
     </style>
 </head>
 
@@ -71,29 +68,29 @@
     </nav>
 
     <!-- Content -->
-    <div class="container">
-        <form id="chatbot-form" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="image">Image:</label>
-                <input type="file" class="form-control-file" name="image" accept="image/*" required>
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <form id="chatbot-form" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <br><br>
+                        <label for="image">Image:</label>
+                        <input type="file" class="form-control-file" name="image" accept="image/*" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prompt">Prompt:</label>
+                        <input type="text" class="form-control" name="prompt" placeholder="Enter your prompt" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </form>
             </div>
-            <div class="form-group">
-                <label for="prompt">Prompt:</label>
-                <input type="text" class="form-control" name="prompt" placeholder="Enter your prompt" required>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div id="response_container">{{ responds }}</div>
             </div>
-            <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
-        <div id="response_container" style="            font-size: large;
-        line-height: 1.5;
-        font-family: Arial, Helvetica, sans-serif;
-        color: #333;
-        max-width: 600px;
-        margin: 50px auto;
-        padding: 20px;
-        background-color: #fdebeb;
-        border-radius: 8px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">{{ responds }}</div>
+        </div>
     </div>
 
     <!-- Bootstrap JS (Optional) -->
