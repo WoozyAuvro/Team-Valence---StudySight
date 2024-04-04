@@ -145,7 +145,7 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
   if "English" in language or "english" in language:
     serial_number = "Each question must start with its serial number."
   else:
-    serial_number = f"Each question must start with its serial number. The serial number must be in English although the output will be in {language}"
+    serial_number = f"Each question must start with its serial number. The serial number must be in English although the rest of the output will be in {language}"
 
   if "English" in language or "english" in language:
     langnote = ""

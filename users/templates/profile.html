@@ -88,9 +88,8 @@
                     <p class="card-text">
                         <form method="post" enctype="multipart/form-data" action="/user/upload/">
                             {% csrf_token %}
-                            {{form}}
-                            <input type="file" class='btn-primary'name="pdf_file" accept=".pdf" required>
-                            
+                            {{ form.pdf_file}}
+                            <input type="file" name="pdf_file" accept=".pdf" required>
                             <button type="submit" class="btn btn-secondary">Upload</button>
                         </form>
                         </p>

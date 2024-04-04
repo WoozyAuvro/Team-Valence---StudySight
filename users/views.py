@@ -5,12 +5,13 @@ from django.contrib.auth import authenticate, login
 from django.contrib.auth import logout as user_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from .forms import UserRegistrationForm, PDFUploadForm
-from .models import UploadedPDF
+from .forms import UserRegistrationForm
 from exam.models import results as Results
 from exam.models import Exam
-import json, PyPDF2
+import json
 from django.db.models import Avg
+from .forms import PDFDocumentForm
+
 
 def logout(request):
     user_logout(request)
@@ -42,17 +43,12 @@ from django.urls import reverse
 @login_required(login_url='/user/login')
 def upload_pdf(request):
     if request.method == 'POST':
-        form = PDFUploadForm(request.POST, request.FILES)
+        form = PDFDocumentForm(request.POST, request.FILES)
         if form.is_valid():
-            pdf_file = form.cleaned_data['pdf_file']
-            UploadedPDF.objects.create(pdf_file=pdf_file)
-            # fida create logic to upload the pdf files to server like images in exam. save it in the media/pdfs folder
-            # Process the uploaded PDF file (e.g., save to storage)
-            # Example: pdf_file.save('uploaded_pdfs/' + pdf_file.name)
-            messages.success(request, "PDF uploaded. You can check it out in Assistant and Exam Form")
-            return redirect('/user/profile')
+            form.save()
+            return redirect('profile')
     else:
-        form = PDFUploadForm()
+        form = PDFDocumentForm()
     return render(request, 'profile.html', {'form': form})
 
 def user_login(request):
