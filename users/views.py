@@ -5,10 +5,11 @@ from django.contrib.auth import authenticate, login
 from django.contrib.auth import logout as user_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from .forms import UserRegistrationForm
+from .forms import UserRegistrationForm, PDFUploadForm
+from .models import UploadedPDF
 from exam.models import results as Results
 from exam.models import Exam
-import json
+import json, PyPDF2
 from django.db.models import Avg
 
 def logout(request):
@@ -37,6 +38,22 @@ def profile(request):
         return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avg_score})
     
 from django.urls import reverse
+
+@login_required(login_url='/user/login')
+def upload_pdf(request):
+    if request.method == 'POST':
+        form = PDFUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            pdf_file = form.cleaned_data['pdf_file']
+            UploadedPDF.objects.create(pdf_file=pdf_file)
+            # fida create logic to upload the pdf files to server like images in exam. save it in the media/pdfs folder
+            # Process the uploaded PDF file (e.g., save to storage)
+            # Example: pdf_file.save('uploaded_pdfs/' + pdf_file.name)
+            messages.success(request, "PDF uploaded. You can check it out in Assistant and Exam Form")
+            return redirect('/user/profile')
+    else:
+        form = PDFUploadForm()
+    return render(request, 'profile.html', {'form': form})
 
 def user_login(request):
     if request.method == 'POST':
