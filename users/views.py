@@ -29,10 +29,13 @@ def profile(request):
     results = Results.objects.filter(user=user)
     scores = [result.score for result in results]
     avg_score = results.aggregate(Avg('score'))['score__avg']
-    avg_score = round(avg_score, 2)
+    try:
+        avgScore = round(avg_score, 2)
     # Pass the subjects and scores separately to the template
-    return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avg_score})
-
+        return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avgScore})
+    except:
+        return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avg_score})
+    
 from django.urls import reverse
 
 def user_login(request):
