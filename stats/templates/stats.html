@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Statistics</title>
 {% load static %}
 <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" type="image/x-icon"> />
@@ -16,6 +16,14 @@
         font-family: Arial, sans-serif;
         margin: 0;
         padding: 0;
+    }
+    .container-fluid{
+        max-width: 80%;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     }
     .container {
         max-width: 80%;
@@ -124,7 +132,7 @@
         </div>
     </nav>
 <br><br><br>
-<div class="container">
+<div class="container-fluid">
     <h1>Statistics</h1>
     {% for sector in sectors %}
     <div class="sector">
