@@ -92,12 +92,12 @@ def evaluate(request):
             if ("0" == score):
                 cs1 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt};\n And the provided image(s) contain the answer to question number {n}. Give a brief description of 20-30 words regarding what is wrong about the answer to the question number {n}. Only consider Answer to the Question {n}, skip any other answers if available. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully.\n{langnote}", 1000, 0.5)
                 conclusion = jsonContent(cs1.content)
-                cs2 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students : {qt};\n And the provided image(s) contain the answer to question number {n}. Give a description of 70-100 words regarding what is wrong about the answer to the question number {n}. Only consider Answer to the Question {n}, skip any other answers if available. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully.{langnote}", 1000, 0.8)
+                cs2 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students : {qt};\n And the provided image(s) contain the answer to question number {n}. Give a description of 70-100 words regarding what is wrong about the answer to the question number {n}. Then answer the question yourself. Only consider Answer to the Question {n}, skip any other answers if available. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully.{langnote}", 1000, 0.8)
                 details = jsonContent(cs2.content)
             else:
                 cs1 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt};\n And the provided image(s) contain the answer to question number {n}. Give a brief description of 20-30 words regarding what is right and what is wrong about the answer to the question number {n}, and where the student can improve. Only consider Answer to the Question {n}, skip any other answers if available. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully.{langnote}", 1000, 0.5)
                 conclusion = jsonContent(cs1.content)
-                cs2 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt};\n And the provided image(s) contain the answer to question number {n}. Give a description of 70-100 words regarding what is right and what is wrong about the answer to the question number {n}, and where the student can improve. Only consider Answer to the Question {n}, skip any other answers if available. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully. {langnote}", 1000, 0.8)
+                cs2 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt};\n And the provided image(s) contain the answer to question number {n}. Give a description of 70-100 words regarding what is right and what is wrong about the answer to the question number {n}, and where the student can improve. Then answer the question yourself. Only consider Answer to the Question {n}, skip any other answers if available. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time but do it carefully. {langnote}", 1000, 0.8)
                 details = jsonContent(cs2.content)
         else:
             cs1 = NpromptQA(list, f"This is a question from {topic}, made for {grade} students: {qt};\n And the provided image(s) contain the answer to question number {n}. Give a brief description of 20-30 words regarding what is good about the answer to the question number {n} and why you liked the answer. Only consider Answer to the Question {n}, skip any other answers if available. The student is of {grade} level, so consider it alongside answer's quality. And, please take your time. Note: the output should be in {langnote}", 1000, 0.5)
@@ -224,5 +224,11 @@ def submit_questions(request):
             N=N+1
 
         last_n_images = get_last_n_images('media/images', N)
-        return render(request, 'image_list.html', {'images': last_n_images})
+        latest_exam = Exam.objects.latest('id')
+        latest_questions = Question.objects.filter(exam_serial=latest_exam.exam_serial, user=user)
+        qs_array=[]
+        for y in latest_questions:
+            qs_array.append(y.question_text)
+
+        return render(request, 'image_list.html', {'images': last_n_images, 'max_number': qs_array})
     return HttpResponse("<H1>Error</H1>")

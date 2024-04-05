@@ -162,10 +162,12 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
 
 # Split the input string into paragraphs based on the newline characte
   p = split_paragraphs(full_qs)
-  p[0] = "1. " + p[0]
-  paragraphs = p
-
-  return paragraphs
+  if p[0].startswith("1."):
+    return p
+  else:
+    p[0] = "1. " + p[0]
+    paragraphs = p
+    return paragraphs
 
 
 

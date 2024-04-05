@@ -13,26 +13,41 @@
         font-family: Arial, sans-serif;
         background-color: #f2f2f2;
         padding: 20px;
+        display: flex;
+        flex-direction: row;
+        justify-content: left;
       }
+      .number-source {
+        width: 25%; /* Adjust width as needed */
+        padding-right: 20px; /* Add some space between number source and image container */
+        box-sizing: border-box;
+      }
+      .content-container {
+        padding: 20px; /* Add padding to the content container */
+      }
+      
       .image-container {
+        width: 100%; /* Adjust width as needed */
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
+        justify-content: flex-start; /* Align to the left */
       }
+      
       .image-container div {
         margin: 10px;
         background-color: #fff;
         border-radius: 5px;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         overflow: hidden;
+        text-align: left;
       }
       .image-container img {
-        width: 200px;
+        width: 100%;
         height: auto;
         display: block;
       }
       .image-container input[type="text"] {
-        width: 100%;
+        width: calc(100% - 20px); /* Adjust width as needed */
         padding: 8px;
         margin-top: 5px;
         box-sizing: border-box;
@@ -41,49 +56,9 @@
         font-size: 14px;
       }
       .image-container .image-item {
-        margin: 10px;
-        background-color: #fff;
-        border-radius: 5px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        overflow: hidden;
-        width: calc(33.33% - 20px);
+        width: 100%; /* Adjust width as needed */
         max-width: 300px;
       }
-      .image-container .image-item img {
-        width: 100%;
-        height: auto;
-        display: block;
-      }
-      .image-container button[type="submit"] {
-        display: block;
-        width: 100%;
-        padding: 10px;
-        margin-top: 10px;
-        background-color: #4caf50;
-        color: white;
-        border: none;
-        border-radius: 3px;
-        cursor: pointer;
-        font-size: 16px;
-      }
-      .image-container button[type="submit"]:hover {
-        background-color: #45a049;
-      }
-      .loading-message {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgba(76, 175, 80, 0.9);
-    color: white;
-    padding: 20px;
-    border-radius: 5px;
-    z-index: 1000;
-}
-
-.hidden {
-    display: none;
-}
       .image-container .image-item .image-name {
         padding: 10px;
         text-align: center;
@@ -95,7 +70,8 @@
         margin-top: 5px;
       }
       .custom-button {
-        display: inline-block;
+        display: block;
+        width: 100%;
         padding: 15px 30px; /* Increased padding */
         background-color: #4caf50; /* Green */
         color: white;
@@ -106,23 +82,54 @@
         cursor: pointer;
         transition: background-color 0.3s;
         font-size: 18px; /* Increased font size */
+        margin-top: 20px; /* Add some space below the image container */
       }
 
       /* Button hover effect */
       .custom-button:hover {
         background-color: #45a049; /* Darker green */
       }
+      
+      /* Draggable number list style */
+      .fixed {
+        position:fixed;
+      }
+      .draggable-list {
+        list-style-type: none;
+        padding: 0;
+        margin: 20px 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      
+      .draggable-list li {
+        background-color: #4caf50;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: move;
+        margin-bottom: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
     </style>
 </head>
 <body>
-  <h1>Enter Q/A Serial Number that each of the Images contain</h1>
-  <p>1. If one image contains multiple answers, write down all the Q/A serial numbers in the field of that specific image.</p>
-  <p>2. If multiple images contain the answer to one question, write down that Q/A serial number in the fields of all relevant images.</p>
+  <ul class="draggable-list" id="draggable-list">
+    <!-- Generate numbers from 1 to N from backend -->
+    {% for q in max_number%}
+      <li draggable="true" ondragstart="drag(event)">{{ forloop.counter }}</li> <span> {{q}} </span>
+    {% endfor %}
+  </ul>
+  <div class="content-container">
+  <h1>Drag and drop relevant questions to the images.</h1>
   <form method="post" action="{% url 'save_values' %}" id="image-form">
     <center>
       <button class="custom-button" type="submit" id="submit-button">Submit Answers</button>
     </center>
     {% csrf_token %}
+    <!-- Draggable number list -->
+    
     <div class="image-container">
       {% for image in images %}
       <div class="image-item">
@@ -143,6 +150,8 @@
           name="value_{{ forloop.counter }}"
           placeholder="Enter Question Number for {{ image }}"
           required
+          ondrop="drop(event)"
+          ondragover="allowDrop(event)"
         >
       </div>
       {% endfor %}
@@ -151,7 +160,28 @@
   <div id="loading-message" class="loading-message hidden">
     Evaluating...
   </div>
+</div>
   <script>
+    function allowDrop(event) {
+      event.preventDefault();
+    }
+
+    function drag(event) {
+      event.dataTransfer.setData("text", event.target.textContent);
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      var data = event.dataTransfer.getData("text");
+      var input = event.target;
+      // If the input already has a value, append the dragged data with a comma
+      if (input.value) {
+        input.value += ", " + data;
+      } else {
+        input.value = data;
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
       // Function to show loading message
       function showLoadingMessage() {
