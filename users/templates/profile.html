@@ -86,10 +86,17 @@
                     <div class="container">
                     <h3>Upload your PDF</h3>
                     <p class="card-text">
-                        <form method="post" enctype="multipart/form-data" action="/user/upload/">
+                        <form id="uploadForm" method="post" enctype="multipart/form-data" action="/user/upload/">
                             {% csrf_token %}
-                            {{ form.pdf_file}}
-                            <input type="file" name="pdf_file" accept=".pdf" required>
+                            {{ form.pdf_file }}
+                        
+                            <!-- Hidden input field -->
+                            <input type="file" id="hiddenInput" class='updf' name="pdf_file" accept=".pdf" style="display: none;" required>
+                        
+                            <!-- Button to trigger file selection dialog -->
+                            <button type="button" id="chooseFileBtn" class="btn btn-secondary">Choose File</button>
+                        
+                            <!-- Submit button -->
                             <button type="submit" class="btn btn-secondary">Upload</button>
                         </form>
                         </p>
@@ -97,7 +104,7 @@
                         <br>
                         </div>
                     <a href="/stats" class="btn btn-primary">Check Stats</a>
-                    <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&pp=ygUIcmlja3JvbGw%3D/stats" class="btn btn-primary">Edit Profile</a>
+                    <a href="/user/profile" class="btn btn-primary">Edit Profile</a>
                 </div>
             </div>
         </div>
@@ -121,7 +128,12 @@
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
+<script>
+    // JavaScript to trigger file selection dialog when the button is clicked
+    document.getElementById('chooseFileBtn').addEventListener('click', function() {
+        document.getElementById('hiddenInput').click();
+    });
+</script>
 <!-- Chart creation script -->
 <script>
     // Get exam results from Django template
