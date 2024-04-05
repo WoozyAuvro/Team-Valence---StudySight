@@ -133,7 +133,14 @@
     document.getElementById('chooseFileBtn').addEventListener('click', function() {
         document.getElementById('hiddenInput').click();
     });
+    
+    // Display the selected file name when a file is chosen
+    document.getElementById('hiddenInput').addEventListener('change', function() {
+            var fileName = document.getElementById('hiddenInput').files[0].name;
+            document.getElementById('chooseFileBtn').innerText = fileName;
+        });
 </script>
+
 <!-- Chart creation script -->
 <script>
     // Get exam results from Django template

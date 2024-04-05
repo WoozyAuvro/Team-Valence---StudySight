@@ -49,7 +49,8 @@ def upload_pdf(request):
             pdf_user = form.save(commit=False)
             pdf_user.user = request.user
             pdf_user.save()
-            send()
+            pdf_name = pdf_user.pdf_file.name
+            send(patha=pdf_name)
             messages.success(request, "PDF uploaded. You can check it out in Assistant and Exam Form")
             return redirect('/user/profile')
     else:

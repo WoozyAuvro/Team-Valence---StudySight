@@ -92,7 +92,7 @@ def img_to_text():
 def pdf_extraction(pdf_path):
     doc = fitz.open(pdf_path)
 
-    for page_number in range(len(doc)):
+    for page_number in range(doc.page_count):
         page = doc.load_page(page_number)
 
     # Extract text from the page
@@ -115,9 +115,9 @@ def pdf_extraction(pdf_path):
         doc.close()
 
 
-def send():
+def send(patha):
     # Path to the text file
-    pdf_path = os.path.join(media_dir, 'pdfs', 'CONFIRMATION_LETTER.pdf')
+    pdf_path = os.path.join(media_dir, patha)
     pdf_extraction(pdf_path)
     try:
         # Open the text file
