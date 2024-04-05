@@ -2,6 +2,7 @@ import os
 from openai import OpenAI
 import pymysql
 import fitz
+import re
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 media_dir = os.path.join(BASE_DIR, 'media')
@@ -40,7 +41,7 @@ def sql_insert(text, vector):
     cursor = connection.cursor()
 
     # Example: Inserting data into a table
-    sql_query = rf'INSERT INTO myvectortable (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
+    sql_query = rf'INSERT INTO maintable (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
     print(sql_query)
     cursor.execute(sql_query)
 
@@ -85,7 +86,7 @@ def img_to_text():
         max_tokens=300,
     )
     resp = response.choices[0].message.content
-    print(resp)
+    #print(resp)
     return resp
 
 def pdf_extraction(pdf_path):
@@ -94,9 +95,10 @@ def pdf_extraction(pdf_path):
     for page_number in range(doc.page_count):
         page = doc.load_page(page_number)
         text = page.get_text()
-        print(text)
+        #print(text)
         with open(file_path, "a+", encoding="utf-8") as f:
             f.write(text)
+
     doc.close()
 '''
 def pdf_extraction(pdf_path):
@@ -128,6 +130,7 @@ def pdf_extraction(pdf_path):
 def send(patha):
     # Path to the text file
     pdf_path = os.path.join(media_dir, patha)
+    print(pdf_path)
     pdf_extraction(pdf_path)
     try:
         # Open the text file
@@ -140,8 +143,11 @@ def send(patha):
 
             # Embed each chunk
             for chunk in chunks:
+                chunk = re.sub(r'\"+', '', chunk)
                 text, vector = embed_text(chunk)
                 sql_insert(text, vector)
+                with open(file_path, "w", encoding="utf-8") as f:
+                    f.write("")
             print("insertion completed!")
 
     except FileNotFoundError:
@@ -238,4 +244,3 @@ limit 1;
         # Close the cursor and connection
         cursor.close()
         connection.close()
-send()

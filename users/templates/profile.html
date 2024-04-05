@@ -11,6 +11,21 @@
     <!-- Custom CSS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        .loading-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #007bff; /* Changed to blue */
+    color: white;
+    padding: 20px;
+    border-radius: 10px; /* Increased border-radius */
+    z-index: 1000;
+}
+
+.hidden {
+    display: none;
+}
         /* Add any custom CSS styles here */
         /* Adjust the top margin to accommodate the fixed navbar */
         .vl {
@@ -110,6 +125,9 @@
         </div>
     </div>
 </div>
+<div id="loading-message" class="loading-message hidden">
+    Uploading PDF...
+  </div>
 <div class="container mt-5">
     <h2>Exam Statistics</h2>
     <!-- Chart containers -->
@@ -129,6 +147,19 @@
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 <script>
+    function showLoadingMessage() {
+            document.getElementById('loading-message').classList.remove('hidden');
+        }
+
+        // Function to hide loading message
+        function hideLoadingMessage() {
+            document.getElementById('loading-message').classList.add('hidden');
+        }
+        document.getElementById('uploadForm').addEventListener('submit', function() {
+            // Show loading message
+            showLoadingMessage();
+        });
+
     // JavaScript to trigger file selection dialog when the button is clicked
     document.getElementById('chooseFileBtn').addEventListener('click', function() {
         document.getElementById('hiddenInput').click();
