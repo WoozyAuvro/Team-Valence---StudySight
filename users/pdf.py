@@ -92,8 +92,8 @@ def img_to_text():
 def pdf_extraction(pdf_path):
     doc = fitz.open(pdf_path)
 
-    # Access the first page of the PDF
-    page = doc.load_page(0)
+    for page_number in range(len(doc)):
+        page = doc.load_page(page_number)
 
     # Extract text from the page
     text = page.get_text()
