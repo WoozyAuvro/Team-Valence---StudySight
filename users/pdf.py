@@ -11,13 +11,13 @@ def embed_text(pakhi):
     client = OpenAI()
     # with open(pakhi, "r") as f:
     #    text = f.read()
-    print(pakhi)
+    #print(pakhi)
     response = client.embeddings.create(
         input=f"{pakhi}",
         model="text-embedding-3-small"
     )
 
-    print(response.data[0].embedding)
+    #print(response.data[0].embedding)
     vector = response.data[0].embedding
     data = pakhi
     return data, vector
@@ -40,7 +40,7 @@ def sql_insert(text, vector):
     cursor = connection.cursor()
 
     # Example: Inserting data into a table
-    sql_query = f'INSERT INTO myvectortable (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
+    sql_query = rf'INSERT INTO myvectortable (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
     print(sql_query)
     cursor.execute(sql_query)
 
@@ -88,7 +88,17 @@ def img_to_text():
     print(resp)
     return resp
 
-
+def pdf_extraction(pdf_path):
+    doc = fitz.open(pdf_path)
+    # Access the first page of the PDF
+    for page_number in range(doc.page_count):
+        page = doc.load_page(page_number)
+        text = page.get_text()
+        print(text)
+        with open(file_path, "a+", encoding="utf-8") as f:
+            f.write(text)
+    doc.close()
+'''
 def pdf_extraction(pdf_path):
     doc = fitz.open(pdf_path)
 
@@ -112,12 +122,12 @@ def pdf_extraction(pdf_path):
             f.write(text)
             # return text
         # Close the document
-        doc.close()
+        doc.close()'''
 
 
 def send():
     # Path to the text file
-    pdf_path = os.path.join(media_dir, 'pdfs', 'CONFIRMATION_LETTER.pdf')
+    pdf_path = os.path.join(media_dir, 'pdfs', 'english-for-today-for-class-xi-and-xii-frpm-2017.pdf')
     pdf_extraction(pdf_path)
     try:
         # Open the text file
@@ -187,3 +197,45 @@ limit 1;
         # Close the cursor and connection
         cursor.close()
         connection.close()
+
+def querie_here(toSearch):
+    connection = pymysql.connect(
+    host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
+    user='auvro',
+    password='N1IzBViYciX1twh33PUzmGgIf6NwIdz4',
+    database='studysight',
+    port=3333,  # Default MySQL port
+    ssl={'ssl': {
+        'ca': 'singlestore_bundle.pem',  # Path to the CA bundle
+    }}
+    )
+    a, vector = embed_text(toSearch)
+    # Create a cursor object
+    cursor = connection.cursor()
+    # Define the SQL query
+    sql_query = f"""
+        SELECT text, dot_product(vector, JSON_ARRAY_PACK("{vector}")) AS score
+from myvectortable
+order by score desc
+limit 1;
+    """
+    try:
+        # Execute the SQL query
+        cursor.execute(sql_query)
+        # Fetch all the rows
+        rows = cursor.fetchall()
+        # Process the fetched data
+        phull_text = ""
+        for row in rows:
+            text, score = row
+            phull_text = phull_text + text
+        return phull_text
+
+    except Exception as e:
+        print(f"Error: {e}")
+
+    finally:
+        # Close the cursor and connection
+        cursor.close()
+        connection.close()
+send()
