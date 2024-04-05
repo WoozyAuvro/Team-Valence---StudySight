@@ -19,7 +19,7 @@
             max-width: 600px;
             margin: 50px auto;
             padding: 20px;
-            background-color: #fff6f6c0;
+            background-color: #f0f0f0c0;
             border-radius: 8px;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
@@ -75,14 +75,14 @@
                     {% csrf_token %}
                     <div class="form-group">
                         <br><br>
-                        <label for="image">Image:</label>
-                        <input type="file" class="form-control-file" name="image" accept="image/*" required>
                     </div>
                     <div class="form-group">
                         <label for="prompt">Prompt:</label>
                         <input type="text" class="form-control" name="prompt" placeholder="Enter your prompt" required>
                     </div>
                     <button type="submit" class="btn btn-primary">Submit</button>
+                    <input type="file" id="hiddenInput" class="form-control-file" name="image" accept="image/*" style="display: none;" required>
+                    <button type="button" id="chooseFileBtn" class="btn btn-secondary">Choose Image</button>
                 </form>
             </div>
         </div>
@@ -93,6 +93,32 @@
         </div>
     </div>
 
+    <script>
+        // Function to show loading message
+        function showLoadingMessage() {
+            document.getElementById('loading-message').classList.remove('hidden');
+        }
+
+        // Function to hide loading message
+        function hideLoadingMessage() {
+            document.getElementById('loading-message').classList.add('hidden');
+        }
+        document.getElementById('chatbot-form').addEventListener('submit', function() {
+            // Show loading message
+            showLoadingMessage();
+        });
+
+        // JavaScript to trigger file selection dialog when the button is clicked
+        document.getElementById('chooseFileBtn').addEventListener('click', function() {
+            document.getElementById('hiddenInput').click();
+        });
+
+        // JavaScript to change the 'Choose Image' text to image name once the image has been chosen
+        document.getElementById('hiddenInput').addEventListener('change', function() {
+            var fileName = document.getElementById('hiddenInput').files[0].name;
+            document.getElementById('chooseFileBtn').innerText = fileName;
+        });
+    </script>
     <!-- Bootstrap JS (Optional) -->
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
