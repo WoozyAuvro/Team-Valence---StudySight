@@ -1,13 +1,15 @@
+import os
 from openai import OpenAI
-import pymysql, os
+import pymysql
 import fitz
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-file_path = os.path.join(BASE_DIR, 'media', 'curriculum', 'text-to-embed.txt')
+media_dir = os.path.join(BASE_DIR, 'media')
+file_path = os.path.join(media_dir, 'curriculum', 'text-to-embed.txt')
 
 def embed_text(pakhi):
     client = OpenAI()
-    #with open(pakhi, "r") as f:
+    # with open(pakhi, "r") as f:
     #    text = f.read()
     print(pakhi)
     response = client.embeddings.create(
@@ -24,16 +26,16 @@ def embed_text(pakhi):
 def sql_insert(text, vector):
     m_vector = f'JSON_ARRAY_PACK("{vector}")'
     connection = pymysql.connect(
-    host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
-    user='auvro',
-    password='N1IzBViYciX1twh33PUzmGgIf6NwIdz4',
-    database='studysight',
-    port=3333,  # Default MySQL port
-    ssl={'ssl': {
-        'ca': 'singlestore_bundle.pem',  # Path to the CA bundle
-    }}
+        host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
+        user='auvro',
+        password='N1IzBViYciX1twh33PUzmGgIf6NwIdz4',
+        database='studysight',
+        port=3333,  # Default MySQL port
+        ssl={'ssl': {
+            'ca': 'singlestore_bundle.pem',  # Path to the CA bundle
+        }}
     )
-    
+
     # Create a cursor object
     cursor = connection.cursor()
 
@@ -48,8 +50,7 @@ def sql_insert(text, vector):
 
 
 def img_to_text():
-    import base64, os
-    from openai import OpenAI
+    import base64
     client = OpenAI()
     # OpenAI API Key
     api_key = os.getenv("OPENAI_API_KEY")
@@ -58,40 +59,39 @@ def img_to_text():
     def encode_image(image_path):
         with open(image_path, "rb") as image_file:
             return base64.b64encode(image_file.read()).decode('utf-8')
-        # Path to your image
-    image_path = "extract.jpg"
+
+    # Path to your image
+    image_path = os.path.join(media_dir, 'curriculum', 'extract.jpg')
 
     # Getting the base64 string
     base64_image = encode_image(image_path)
 
     response = client.chat.completions.create(
-    model="gpt-4-vision-preview",
-    messages=[
-        {
-        "role": "user",
-        "content": [
-            {"type": "text", "text": "just extract all the text from the image. NO ADDiTIONAL WORDS"},
+        model="gpt-4-vision-preview",
+        messages=[
             {
-            "type": "image_url",
-            "image_url": {
-                "url": f"data:image/jpeg;base64,{base64_image}",
-            },
-            },
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "just extract all the text from the image. NO ADDiTIONAL WORDS"},
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:image/jpeg;base64,{base64_image}",
+                        },
+                    },
+                ],
+            }
         ],
-        }
-    ],
-    max_tokens=300,
+        max_tokens=300,
     )
-    resp= response.choices[0].message.content
+    resp = response.choices[0].message.content
     print(resp)
-#    responsep = f"Received image: {uploaded_image}, Prompt: {prompt}"
     return resp
 
 
 def pdf_extraction(pdf_path):
-    import fitz
     doc = fitz.open(pdf_path)
-    import fitz
+
     # Access the first page of the PDF
     page = doc.load_page(0)
 
@@ -99,26 +99,25 @@ def pdf_extraction(pdf_path):
     text = page.get_text()
     print(text)
     if text == '':
-    # Render the page to an image
+        # Render the page to an image
         pixmap = page.get_pixmap()
-        pixmap._writeIMG(format_='jpg', filename='/media/curriculum/extract.jpg', jpg_quality="100")  # Save the image as PNG
+        pixmap._writeIMG(format_='jpg', filename=os.path.join(media_dir, 'curriculum', 'extract.jpg'), jpg_quality="100")  # Save the image as PNG
         resp = img_to_text()
-        with open(path, "w") as f:
+        with open(file_path, "w") as f:
             f.write(resp)
-            return resp
-            doc.close()
+        return resp
+        doc.close()
     else:
-        with open(path, "w", encoding="utf-8") as f:
+        with open(file_path, "w", encoding="utf-8") as f:
             f.write(text)
-        #return text
-    # Close the document
+            # return text
+        # Close the document
         doc.close()
 
 
 def send():
     # Path to the text file
-    file_path = r"E:\cOdiNg\OpenAI\MAINPROJECT\StudySight-4\media\curriculum\text-to-embed.txt"
-    pdf_path = r"E:\cOdiNg\OpenAI\MAINPROJECT\StudySight-4\media\pdfs\CONFIRMATION_LETTER.pdf"
+    pdf_path = os.path.join(media_dir, 'pdfs', 'CONFIRMATION_LETTER.pdf')
     pdf_extraction(pdf_path)
     try:
         # Open the text file
@@ -127,7 +126,7 @@ def send():
             content = file.read()
 
             # Split the content into chunks of 1000 characters each
-            chunks = [content[i:i+1000] for i in range(0, len(content), 1000)]
+            chunks = [content[i:i + 1000] for i in range(0, len(content), 1000)]
 
             # Embed each chunk
             for chunk in chunks:
@@ -143,19 +142,19 @@ def send():
 
 def querie():
     connection = pymysql.connect(
-    host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
-    user='auvro',
-    password='N1IzBViYciX1twh33PUzmGgIf6NwIdz4',
-    database='studysight',
-    port=3333,  # Default MySQL port
-    ssl={'ssl': {
-        'ca': 'singlestore_bundle.pem',  # Path to the CA bundle
-    }}
+        host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
+        user='auvro',
+        password='N1IzBViYciX1twh33PUzmGgIf6NwIdz4',
+        database='studysight',
+        port=3333,  # Default MySQL port
+        ssl={'ssl': {
+            'ca': 'singlestore_bundle.pem',  # Path to the CA bundle
+        }}
     )
-    popmpo = "E:\cOdiNg\OpenAI\MAINPROJECT\StudySight-4\media\curriculum\pompom.txt"
+    popmpo = os.path.join(media_dir, 'curriculum', 'pompom.txt')
     with open(popmpo, "r", encoding="utf-8") as file:
-            # Read the content of the file
-            content = file.read()
+        # Read the content of the file
+        content = file.read()
 
     a, vector = embed_text(content)
     # Create a cursor object
