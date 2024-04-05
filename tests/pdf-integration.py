@@ -2,19 +2,19 @@ from openai import OpenAI
 import pymysql, os
 import fitz
 
-path = r"E:\cOdiNg\OpenAI\MAINPROJECT\StudySight-4\media\curriculum\text-to-embed.txt"
+path = r"C:\Users\madani\StudySightClean\StudySight-1\media\curriculum\text-to-embed.txt"
 
 def embed_text(pakhi):
     client = OpenAI()
     #with open(pakhi, "r") as f:
     #    text = f.read()
-    print(pakhi)
+    #print(pakhi)
     response = client.embeddings.create(
         input=f"{pakhi}",
         model="text-embedding-3-small"
     )
 
-    print(response.data[0].embedding)
+    #print(response.data[0].embedding)
     vector = response.data[0].embedding
     data = pakhi
     return data, vector
@@ -82,7 +82,7 @@ def img_to_text():
     max_tokens=300,
     )
     resp= response.choices[0].message.content
-    print(resp)
+    #print(resp)
 #    responsep = f"Received image: {uploaded_image}, Prompt: {prompt}"
     return resp
 
@@ -92,32 +92,34 @@ def pdf_extraction(pdf_path):
     doc = fitz.open(pdf_path)
     import fitz
     # Access the first page of the PDF
-    page = doc.load_page(0)
-
-    # Extract text from the page
-    text = page.get_text()
-    print(text)
+    for page_number in range(doc.page_count):
+        page = doc.load_page(page_number)
+        text = page.get_text()
+        #print(text)
+        with open(path, "a+", encoding="utf-8") as f:
+            f.write(text)
+    doc.close()
+    '''
     if text == '':
     # Render the page to an image
         pixmap = page.get_pixmap()
-        pixmap._writeIMG(format_='jpg', filename='/media/curriculum/extract.jpg', jpg_quality="100")  # Save the image as PNG
+        pixmap._writeIMG(format_='jpg', filename='C:/Users/madani/StudySightClean/StudySight-1/media/curriculum/extract.jpg', jpg_quality="100")  # Save the image as PNG
         resp = img_to_text()
         with open(path, "w") as f:
             f.write(resp)
             return resp
             doc.close()
-    else:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
+    else:'''
+        
         #return text
     # Close the document
-        doc.close()
+            
 
 
 def send():
     # Path to the text file
-    file_path = r"E:\cOdiNg\OpenAI\MAINPROJECT\StudySight-4\media\curriculum\text-to-embed.txt"
-    pdf_path = r"E:\cOdiNg\OpenAI\MAINPROJECT\StudySight-4\media\pdfs\CONFIRMATION_LETTER.pdf"
+    file_path = r"C:\Users\madani\StudySightClean\StudySight-1\media\curriculum\text-to-embed.txt"
+    pdf_path = r"C:\Users\madani\StudySightClean\StudySight-1\media\pdfs\4067_Datasheet.pdf"
     pdf_extraction(pdf_path)
     try:
         # Open the text file
@@ -151,7 +153,7 @@ def querie():
         'ca': 'singlestore_bundle.pem',  # Path to the CA bundle
     }}
     )
-    popmpo = "E:\cOdiNg\OpenAI\MAINPROJECT\StudySight-4\media\curriculum\pompom.txt"
+    popmpo = r"C:\Users\madani\StudySightClean\StudySight-1\media\curriculum\pompom.txt"
     with open(popmpo, "r", encoding="utf-8") as file:
             # Read the content of the file
             content = file.read()
@@ -188,4 +190,51 @@ limit 1;
         cursor.close()
         connection.close()
 
-querie()
+
+def querie_here(toSearch):
+    connection = pymysql.connect(
+    host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
+    user='auvro',
+    password='N1IzBViYciX1twh33PUzmGgIf6NwIdz4',
+    database='studysight',
+    port=3333,  # Default MySQL port
+    ssl={'ssl': {
+        'ca': 'singlestore_bundle.pem',  # Path to the CA bundle
+    }}
+    )
+    a, vector = embed_text(toSearch)
+    # Create a cursor object
+    cursor = connection.cursor()
+    # Define the SQL query
+    sql_query = f"""
+        SELECT text, dot_product(vector, JSON_ARRAY_PACK("{vector}")) AS score
+from myvectortable
+order by score desc
+limit 1;
+    """
+    try:
+        # Execute the SQL query
+        cursor.execute(sql_query)
+        # Fetch all the rows
+        rows = cursor.fetchall()
+        # Process the fetched data
+        phull_text = ""
+        for row in rows:
+            text, score = row
+            phull_text = phull_text + text
+        return phull_text
+
+    except Exception as e:
+        print(f"Error: {e}")
+
+    finally:
+        # Close the cursor and connection
+        cursor.close()
+        connection.close()
+
+
+
+
+output = querie_here("All Intersil semiconductor products are manufactured, assembled and tested under")
+print (output)
+#send()
