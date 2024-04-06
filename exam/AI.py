@@ -5,8 +5,9 @@ from openai import OpenAI
 import os
 import pytesseract
 from PIL import Image
+from users.pdf import querie_here
 # OpenAI API Key
-api_key = os.getenv("OPENAI_API_KEY")
+api_key = os.environ.get("OPENAI_API_KEY")
 
 import re
 
@@ -156,6 +157,40 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
   messages=[
     {"role": "system", "content": f"You are a {subject} teacher of {grade}, specialized in {subsubject}"},
     {"role": "user", "content": f"Instructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the last topic of the following topics: {subsubject}.\n2. Do not type anything else except the questions.\n3. There will be exactly two lines gap between two consecutive questions.\n4. {serial_number}\n5. Questions should be compatible with {grade} level.{langnote}\nAdditional Instruction: {instruction}"}
+  ]
+)
+  full_qs = response.choices[0].message.content
+
+# Split the input string into paragraphs based on the newline characte
+  p = split_paragraphs(full_qs)
+  if p[0].startswith("1."):
+    return p
+  else:
+    p[0] = "1. " + p[0]
+    paragraphs = p
+    return paragraphs
+
+def GenerateQuestionsBook(subject, subsubject, difficulty, grade, num_questions, language, typeqs, instruction):
+  client = OpenAI()
+  client.api_key = api_key
+  if instruction == "":
+    instruction = "Nothing"
+  serial_number = ""
+  if "English" in language or "english" in language:
+    serial_number = "Each question must start with its serial number."
+  else:
+    serial_number = f"Each question must start with its serial number. The serial number must be in English although the rest of the output will be in {language}"
+
+  if "English" in language or "english" in language:
+    langnote = ""
+  else:
+    langnote = f"\n8. Question must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language."
+  context = querie_here(f"{subsubject}")
+  response = client.chat.completions.create(
+  model="gpt-4-turbo-preview",
+  messages=[
+    {"role": "system", "content": f"You are a {subject} teacher of {grade}, specialized in {subsubject}"},
+    {"role": "user", "content": f"Here is some context for you:\n{context}\n\nInstructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the provided context, also matching the following topics: {subsubject}.\n2. Questions must be from the provided context as well as matching with these topics: {subsubject}\n3. If it is not possible to generate questions of relevant topics from the provided context, then generate the questions on your own without using the context\n4. Do not type anything else except the questions.\n5. There will be exactly two lines gap between two consecutive questions.\n6. {serial_number}\n7. Questions should be compatible with {grade} level.{langnote}\nAdditional Instruction: {instruction}"}
   ]
 )
   full_qs = response.choices[0].message.content

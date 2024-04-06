@@ -14,6 +14,7 @@ class Exam(models.Model):
     language = models.CharField(default='English', max_length=100)
     exam_serial = models.IntegerField(default=1)
     instruction = models.TextField(default="Nothing")
+    book = models.BooleanField(default="False")
 
 class Question(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, default=User.objects.first)
