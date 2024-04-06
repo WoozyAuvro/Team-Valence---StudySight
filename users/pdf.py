@@ -2,7 +2,10 @@ import os
 from openai import OpenAI
 import pymysql
 import fitz
-import re
+import re, time
+from tqdm import tqdm
+from celery import shared_task
+from .models import ProgressTracker
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 media_dir = os.path.join(BASE_DIR, 'media')
@@ -42,7 +45,7 @@ def sql_insert(text, vector):
 
     # Example: Inserting data into a table
     sql_query = rf'INSERT INTO maintable (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
-    print(sql_query)
+    #print(sql_query)
     cursor.execute(sql_query)
 
     # Commit changes and close connection
@@ -126,11 +129,11 @@ def pdf_extraction(pdf_path):
         # Close the document
         doc.close()'''
 
-
+@shared_task
 def send(patha):
     # Path to the text file
     pdf_path = os.path.join(media_dir, patha)
-    print(pdf_path)
+    #print(pdf_path)
     pdf_extraction(pdf_path)
     try:
         # Open the text file
@@ -141,20 +144,34 @@ def send(patha):
             # Split the content into chunks of 1000 characters each
             chunks = [content[i:i + 1000] for i in range(0, len(content), 1000)]
 
+            total_chunks = len(chunks)
+            processed_chunks = 0
+
             # Embed each chunk
-            for chunk in chunks:
+            
+            for chunk in tqdm(chunks, desc="Processing chunks", unit="chunk"):
                 chunk = re.sub(r'\"+', '', chunk)
                 text, vector = embed_text(chunk)
                 sql_insert(text, vector)
+                processed_chunks += 1
+                progress_percentage = (processed_chunks / total_chunks) * 100
+                send_progress(progress_percentage)
             with open(file_path, "w", encoding="utf-8") as f:
                 f.write("")
-            print("insertion completed!")
-
+            time.sleep(5)
+            ProgressTracker.objects.all().delete()
+            print("Insertion completed!")
+            
     except FileNotFoundError:
         print(f"File not found: {file_path}")
     except Exception as e:
         print(f"An error occurred: {e}")
 
+
+def send_progress(progress_percentage):
+    instance = ProgressTracker()
+    instance.percentage = progress_percentage
+    instance.save()
 
 def querie():
     connection = pymysql.connect(

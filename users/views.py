@@ -8,10 +8,12 @@ from django.contrib.auth.forms import UserCreationForm
 from .forms import UserRegistrationForm
 from exam.models import results as Results
 from exam.models import Exam
-import json
+import json, threading
+from django.http import JsonResponse
+from .models import ProgressTracker
 from django.db.models import Avg
 from .forms import PDFDocumentForm
-from .pdf import send, embed_text, sql_insert, pdf_extraction
+from .pdf import send
 
 
 def logout(request):
@@ -24,17 +26,22 @@ def profile(request):
     user = request.user
     exam_results = {}
     
-    # Query the Exam model to get the subjects associated with each exam taken by the user
     exams = Exam.objects.filter(user=user)
+    sub = []
     subjects = [exam.subject for exam in exams]
+    for i in range(len(subjects)):
+        try:
+            sub.append(subjects[i])
+            if sub[i-1] == subjects[i]:
+                subjects.remove(sub[i-1])
+        except: pass
 
-    # Query the Results model to get the scores associated with each exam taken by the user
     results = Results.objects.filter(user=user)
     scores = [result.score for result in results]
     avg_score = results.aggregate(Avg('score'))['score__avg']
     try:
         avgScore = round(avg_score, 2)
-    # Pass the subjects and scores separately to the template
+    
         return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avgScore})
     except:
         return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avg_score})
@@ -50,12 +57,21 @@ def upload_pdf(request):
             pdf_user.user = request.user
             pdf_user.save()
             pdf_name = pdf_user.pdf_file.name
-            send(patha=pdf_name)
-            messages.success(request, "PDF uploaded. You can check it out in Assistant and Exam Form")
+            
+            # Start a new thread for sending the PDF
+            thread = threading.Thread(target=send, kwargs={'patha': pdf_name})
+            thread.start()
+            
+            messages.success(request, "PDF is being uploaded. You can check it out in Assistant and Exam Form")
             return redirect('/user/profile')
     else:
         form = PDFDocumentForm()
     return render(request, 'profile.html', {'form': form})
+
+def progress_data(request):
+    progress_tracker = ProgressTracker.objects.last()
+    progress_percentage = progress_tracker.percentage if progress_tracker else 0
+    return JsonResponse({'progress': progress_percentage})
 
 def user_login(request):
     if request.method == 'POST':
@@ -64,10 +80,10 @@ def user_login(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            return redirect('/user/profile')  # Redirect to profile page after successful login
+            return redirect('/user/profile') 
         else:
             messages.error(request, 'Invalid credentials')
-            return redirect(reverse('login'))  # Redirect back to login page
+            return redirect(reverse('login'))  
     return render(request, 'login.html')
 
 def register(request):
@@ -76,7 +92,6 @@ def register(request):
         if form.is_valid():
             form.save()
             messages.success(request, "succesfully registered!")
-            # Redirect to login page after successful registration
             return redirect('login')  
     else:
         form = UserRegistrationForm()
