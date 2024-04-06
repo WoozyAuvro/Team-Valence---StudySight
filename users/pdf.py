@@ -54,7 +54,7 @@ def img_to_text():
     import base64
     client = OpenAI()
     # OpenAI API Key
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.environ("OPENAI_API_KEY")
 
     # Function to encode the image
     def encode_image(image_path):
@@ -146,8 +146,8 @@ def send(patha):
                 chunk = re.sub(r'\"+', '', chunk)
                 text, vector = embed_text(chunk)
                 sql_insert(text, vector)
-                with open(file_path, "w", encoding="utf-8") as f:
-                    f.write("")
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write("")
             print("insertion completed!")
 
     except FileNotFoundError:
@@ -221,9 +221,9 @@ def querie_here(toSearch):
     # Define the SQL query
     sql_query = f"""
         SELECT text, dot_product(vector, JSON_ARRAY_PACK("{vector}")) AS score
-from myvectortable
+from maintable
 order by score desc
-limit 1;
+limit 5;
     """
     try:
         # Execute the SQL query
@@ -234,6 +234,7 @@ limit 1;
         phull_text = ""
         for row in rows:
             text, score = row
+            print(f"Score: {score}")
             phull_text = phull_text + text
         return phull_text
 

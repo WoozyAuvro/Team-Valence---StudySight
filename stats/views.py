@@ -31,7 +31,7 @@ def getSector(user, serial, request):
         
     marks /= len(ls)
     exam_s = exam_stats.objects.filter(user=user).all()[serial-1]
-    return Sector(exam_s.datetime.strftime('%d-%m-%Y %H:%M:%S'), str(serial), marks, examobj["subject"], examobj["sub_subject"], table_data)
+    return Sector(exam_s.datetime.strftime('%d-%m-%Y %H:%M:%S'), str(serial), marks, examobj["subject"], examobj["sub_subject"], table_data, examobj["edu_level"], examobj["book"])
 
 @login_required(login_url='/user/login')
 def statspage(request):
