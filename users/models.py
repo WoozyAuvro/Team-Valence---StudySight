@@ -14,3 +14,9 @@ class PDFDocument(models.Model):
 
     def __str__(self):
         return self.pdf_file.name
+
+class ProgressTracker(models.Model):
+    percentage = models.FloatField(default=0)  # Field to store the progress percentage
+
+    def __str__(self):
+        return f"Progress: {self.percentage}%"

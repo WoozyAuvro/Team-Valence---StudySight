@@ -8,7 +8,9 @@ from django.contrib.auth.forms import UserCreationForm
 from .forms import UserRegistrationForm
 from exam.models import results as Results
 from exam.models import Exam
-import json
+import json, threading
+from django.http import JsonResponse
+from .models import ProgressTracker
 from django.db.models import Avg
 from .forms import PDFDocumentForm
 from .pdf import send
@@ -55,12 +57,21 @@ def upload_pdf(request):
             pdf_user.user = request.user
             pdf_user.save()
             pdf_name = pdf_user.pdf_file.name
-            send(patha=pdf_name)
-            messages.success(request, "PDF uploaded. You can check it out in Assistant and Exam Form")
+            
+            # Start a new thread for sending the PDF
+            thread = threading.Thread(target=send, kwargs={'patha': pdf_name})
+            thread.start()
+            
+            messages.success(request, "PDF is being uploaded. You can check it out in Assistant and Exam Form")
             return redirect('/user/profile')
     else:
         form = PDFDocumentForm()
     return render(request, 'profile.html', {'form': form})
+
+def progress_data(request):
+    progress_tracker = ProgressTracker.objects.last()
+    progress_percentage = progress_tracker.percentage if progress_tracker else 0
+    return JsonResponse({'progress': progress_percentage})
 
 def user_login(request):
     if request.method == 'POST':

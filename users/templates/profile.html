@@ -11,17 +11,16 @@
     <!-- Custom CSS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        #progress{
+            position: fixed;
+        }
         .loading-message {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #007bff; /* Changed to blue */
-    color: white;
-    padding: 20px;
-    border-radius: 10px; /* Increased border-radius */
-    z-index: 1000;
-}
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: rgb(87, 87, 87);
+            color: white;
+            width: 30%;
+            padding-left: 2%;
+    }
 
 .hidden {
     display: none;
@@ -120,14 +119,19 @@
                         </div>
                     <a href="/stats" class="btn btn-primary">Check Stats</a>
                     <a href="/user/profile" class="btn btn-primary">Edit Profile</a>
+                    <br><br>
+                    <div id="loading-message" class="loading-message hidden">
+                        <label for="uptext">PDF UPLOADING...</label>
+                    </div>
+                    <br>
+                    <div class="progress" role="progressbar" aria-label="Basic example" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" id="progress-bar"></div>
+                        </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-<div id="loading-message" class="loading-message hidden">
-    Uploading PDF...
-  </div>
 <div class="container mt-5">
     <h2>Exam Statistics</h2>
     <!-- Chart containers -->
@@ -147,6 +151,46 @@
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Fetch progress data initially
+        fetchProgressData();
+        
+        // Set interval to fetch progress data every 5 seconds (adjust as needed)
+        setInterval(fetchProgressData, 1700);
+    });
+
+    function fetchProgressData() {
+        // Fetch progress data from the server
+        fetch('/user/progress_data/')
+            .then(response => response.json())
+            .then(data => {
+                // Update progress bar dynamically
+                updateProgressBar(data.progress);
+            })
+            .catch(error => {
+                console.error('Error fetching progress data:', error);
+            });
+    }
+
+    function updateProgressBar(progress) {
+        // Parse progress as a number
+        const progressValue = parseFloat(progress);
+
+        // Ensure progress value is between 0 and 100
+        const boundedProgress = Math.max(0, Math.min(progressValue, 100));
+
+        // Update progress bar width dynamically based on the fetched progress
+        const progressBar = document.getElementById('progress-bar');
+        progressBar.style.width = boundedProgress + '%';
+        if (boundedProgress > 0 && boundedProgress < 100) {
+        showLoadingMessage();
+    } else {
+        hideLoadingMessage();
+    }
+    }
+</script>
+
+<script>
     function showLoadingMessage() {
             document.getElementById('loading-message').classList.remove('hidden');
         }
@@ -156,8 +200,6 @@
             document.getElementById('loading-message').classList.add('hidden');
         }
         document.getElementById('uploadForm').addEventListener('submit', function() {
-            
-            showLoadingMessage();
         });
 
     
