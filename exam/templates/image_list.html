@@ -9,6 +9,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Image List</title>
     <style>
+      .loading-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #007bff; /* Changed to blue */
+    color: white;
+    padding: 20px;
+    border-radius: 10px; /* Increased border-radius */
+    z-index: 1000;
+}
+
+.hidden {
+    display: none;
+}
       body {
         font-family: Arial, sans-serif;
         background-color: #f2f2f2;

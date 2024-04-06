@@ -42,7 +42,7 @@ def sql_insert(text, vector):
 
     # Example: Inserting data into a table
     sql_query = rf'INSERT INTO maintable (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
-    print(sql_query)
+    #print(sql_query)
     cursor.execute(sql_query)
 
     # Commit changes and close connection
@@ -130,7 +130,7 @@ def pdf_extraction(pdf_path):
 def send(patha):
     # Path to the text file
     pdf_path = os.path.join(media_dir, patha)
-    print(pdf_path)
+    #print(pdf_path)
     pdf_extraction(pdf_path)
     try:
         # Open the text file
