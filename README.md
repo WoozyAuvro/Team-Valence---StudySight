@@ -3,7 +3,7 @@ Step 1: Save your OpenAi API KEY in system environmental variables, as: OPENAI_A
 
 Step 2: Download the zip
 
-Step 3: Create a virtual environment and activate it in the folder of the extracted zip file
+Step 3: Create a Python virtual environment (oh btw, you must have python installed first) and activate it in the folder of the extracted zip file
 
 Step 4: Run pip install -r requirements.txt (install all the dependencies)
 
