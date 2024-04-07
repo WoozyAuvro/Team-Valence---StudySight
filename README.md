@@ -1,10 +1,16 @@
 How to Install?
 Step 1: Save your OpenAi API KEY in system environmental variables, as: OPENAI_API_KEY="sk-...."
+
 Step 2: Download the zip
+
 Step 3: Create a virtual environment and activate it in the folder of the extracted zip file
+
 Step 4: Run pip install -r requirements.txt (install all the dependencies)
+
 Step 4: Run py manage.py makemigrations
+
 Step 5: py manage.py migrate
+
 Step 6: py manage.py runserver
 
 Then the server will run. Go to localhost:8000 for accessing it.
