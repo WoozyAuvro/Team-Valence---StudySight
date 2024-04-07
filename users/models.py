@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 class PDFDocument(models.Model):
     pdf_file = models.FileField(upload_to='pdfs/')
     user = models.ForeignKey(User, on_delete=models.CASCADE, default=None)
+    file_code = models.CharField(max_length=100, default = "")
 
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user', None)

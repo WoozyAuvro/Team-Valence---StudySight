@@ -10,6 +10,13 @@ from users.pdf import querie_here
 api_key = os.environ.get("OPENAI_API_KEY")
 
 import re
+phul_context = ""
+
+from tenacity import (
+    retry,
+    stop_after_attempt,
+    wait_random_exponential,
+) 
 
 def split_paragraphs(input_string):
     # Remove content from the start of the string up to the first occurrence of a serial number "1"
@@ -42,6 +49,7 @@ def jsonContent(str):
   except KeyError:
     return str
 
+@retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(10))
 def NpromptQA(Nimage_path, query, max_tokens, temperature):
 
   base64_images = [None] * len(Nimage_path)
@@ -57,7 +65,7 @@ def NpromptQA(Nimage_path, query, max_tokens, temperature):
   }
 
   payload = {
-    "model": "gpt-4-vision-preview",
+    "model": "gpt-4-1106-vision-preview",
     "messages": [
       {
         "role": "user",
@@ -103,7 +111,7 @@ def promptQA(image_path, query, max_tokens, temperature):
   }
 
   payload = {
-    "model": "gpt-4-vision-preview",
+    "model": "gpt-4-1106-vision-preview",
     "messages": [
       {
         "role": "user",
@@ -136,7 +144,7 @@ img = ["D:/Downloads/Physics [BV-1].jpg",
 ans = NpromptQA(img, "What do you think these papers are about?", 300, 0.3)
 print(jsonContent(ans.content)) #what jsonContent does is simply fetch out the main output, removing all other useless stuff like finish_codes and the like
 """
-
+@retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(10))
 def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, language, typeqs, instruction):
   client = OpenAI()
   client.api_key = api_key
@@ -170,7 +178,8 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
     paragraphs = p
     return paragraphs
 
-def GenerateQuestionsBook(subject, subsubject, difficulty, grade, num_questions, language, typeqs, instruction):
+@retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(10))
+def GenerateQuestionsBook(subject, subsubject, difficulty, grade, num_questions, language, typeqs, instruction, limit, table):
   client = OpenAI()
   client.api_key = api_key
   if instruction == "":
@@ -185,12 +194,12 @@ def GenerateQuestionsBook(subject, subsubject, difficulty, grade, num_questions,
     langnote = ""
   else:
     langnote = f"\n8. Question must be in {language}. And speak in {language} as if you are a native {language} speaker. Don't use weird language."
-  context = querie_here(f"{subsubject}")
+  phul_context = querie_here(f"{subsubject}", limit, table)
   response = client.chat.completions.create(
   model="gpt-4-turbo-preview",
   messages=[
     {"role": "system", "content": f"You are a {subject} teacher of {grade}, specialized in {subsubject}"},
-    {"role": "user", "content": f"Here is some context for you:\n{context}\n\nInstructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the provided context, also matching the following topics: {subsubject}.\n2. Questions must be from the provided context as well as matching with these topics: {subsubject}\n3. If it is not possible to generate questions of relevant topics from the provided context, then generate the questions on your own without using the context\n4. Do not type anything else except the questions.\n5. There will be exactly two lines gap between two consecutive questions.\n6. {serial_number}\n7. Questions should be compatible with {grade} level.{langnote}\nAdditional Instruction: {instruction}"}
+    {"role": "user", "content": f"Here is some context for you:\n{phul_context}\n\nInstructions:\n1. Now, Generate {str(num_questions)} {typeqs} questions of {difficulty} difficulty from the provided context, also matching the following topics: {subsubject}.\n2. Questions must be from the provided context as well as matching with these topics: {subsubject}\n3. If it is not possible to generate questions of relevant topics from the provided context, then generate the questions on your own without using the context\n4. Do not type anything else except the questions.\n5. There will be exactly two lines gap between two consecutive questions.\n6. {serial_number}\n7. Questions should be compatible with {grade} level.{langnote}\nAdditional Instruction: {instruction}"}
   ]
 )
   full_qs = response.choices[0].message.content

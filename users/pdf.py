@@ -4,7 +4,6 @@ import pymysql
 import fitz
 import re, time
 from tqdm import tqdm
-from celery import shared_task
 from .models import ProgressTracker
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +26,7 @@ def embed_text(pakhi):
     return data, vector
 
 
-def sql_insert(text, vector):
+def sql_insert(text, vector, table):
     m_vector = f'JSON_ARRAY_PACK("{vector}")'
     connection = pymysql.connect(
         host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
@@ -44,7 +43,9 @@ def sql_insert(text, vector):
     cursor = connection.cursor()
 
     # Example: Inserting data into a table
-    sql_query = rf'INSERT INTO maintable (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
+    sql_query = rf'CREATE TABLE IF NOT EXISTS {table} (text TEXT, vector BLOB);'  # Example data
+    cursor.execute(sql_query)
+    sql_query = rf'INSERT INTO {table} (text, vector) VALUES ("{text}", JSON_ARRAY_PACK("{vector}"))'  # Example data
     #print(sql_query)
     cursor.execute(sql_query)
 
@@ -129,8 +130,7 @@ def pdf_extraction(pdf_path):
         # Close the document
         doc.close()'''
 
-@shared_task
-def send(patha):
+def send(patha, table):
     # Path to the text file
     pdf_path = os.path.join(media_dir, patha)
     #print(pdf_path)
@@ -152,7 +152,7 @@ def send(patha):
             for chunk in tqdm(chunks, desc="Processing chunks", unit="chunk"):
                 chunk = re.sub(r'\"+', '', chunk)
                 text, vector = embed_text(chunk)
-                sql_insert(text, vector)
+                sql_insert(text, vector, table)
                 processed_chunks += 1
                 progress_percentage = (processed_chunks / total_chunks) * 100
                 send_progress(progress_percentage)
@@ -221,7 +221,7 @@ limit 1;
         cursor.close()
         connection.close()
 
-def querie_here(toSearch):
+def querie_here(toSearch, limit, table):
     connection = pymysql.connect(
     host='svc-3482219c-a389-4079-b18b-d50662524e8a-shared-dml.aws-virginia-6.svc.singlestore.com',
     user='auvro',
@@ -238,9 +238,9 @@ def querie_here(toSearch):
     # Define the SQL query
     sql_query = f"""
         SELECT text, dot_product(vector, JSON_ARRAY_PACK("{vector}")) AS score
-from maintable
+from {table}
 order by score desc
-limit 5;
+limit 20;
     """
     try:
         # Execute the SQL query
@@ -253,6 +253,8 @@ limit 5;
             text, score = row
             print(f"Score: {score}")
             phull_text = phull_text + text
+            if len(phull_text) > (limit-1)*1000:
+                break
         return phull_text
 
     except Exception as e:

@@ -10,10 +10,11 @@ from exam.models import results as Results
 from exam.models import Exam
 import json, threading
 from django.http import JsonResponse
-from .models import ProgressTracker
+from .models import ProgressTracker, PDFDocument
 from django.db.models import Avg
 from .forms import PDFDocumentForm
 from .pdf import send
+import random
 
 
 def logout(request):
@@ -29,22 +30,22 @@ def profile(request):
     exams = Exam.objects.filter(user=user)
     sub = []
     subjects = [exam.subject for exam in exams]
-    for i in range(len(subjects)):
-        try:
-            sub.append(subjects[i])
-            if sub[i-1] == subjects[i]:
-                subjects.remove(sub[i-1])
-        except: pass
 
     results = Results.objects.filter(user=user)
     scores = [result.score for result in results]
     avg_score = results.aggregate(Avg('score'))['score__avg']
+
+    books = PDFDocument.objects.filter(user=user)
+    booklist = []
+    for bk in books:
+        booklist.append(bk.pdf_file.name.replace("pdfs/", ""))
+    
     try:
         avgScore = round(avg_score, 2)
     
-        return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avgScore})
+        return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avgScore, "booklist":booklist})
     except:
-        return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avg_score})
+        return render(request, "profile.html", {"subjects": json.dumps(subjects), "scores": json.dumps(scores), "avg": avg_score, "booklist":booklist})
     
 from django.urls import reverse
 
@@ -56,10 +57,13 @@ def upload_pdf(request):
             pdf_user = form.save(commit=False)
             pdf_user.user = request.user
             pdf_user.save()
+            random_string = str(random.randint(1, 100000))
+            random_string = "T" + random_string
+            pdf_user.file_code = random_string
+            pdf_user.save()
             pdf_name = pdf_user.pdf_file.name
-            
             # Start a new thread for sending the PDF
-            thread = threading.Thread(target=send, kwargs={'patha': pdf_name})
+            thread = threading.Thread(target=send, kwargs={'patha': pdf_name, 'table': random_string})
             thread.start()
             
             messages.success(request, "PDF is being uploaded. You can check it out in Assistant and Exam Form")

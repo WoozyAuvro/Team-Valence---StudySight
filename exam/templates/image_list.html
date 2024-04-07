@@ -33,17 +33,19 @@
         justify-content: left;
       }
       .number-source {
-        width: 25%; /* Adjust width as needed */
+        width: 10%; /* Adjust width as needed */
         padding-right: 20px; /* Add some space between number source and image container */
         box-sizing: border-box;
       }
       .content-container {
-        padding: 20px; /* Add padding to the content container */
+        padding: 10px; /* Add padding to the content container */
+        width: 100%
+        float: left;
       }
       
       .image-container {
         width: 100%; /* Adjust width as needed */
-        display: flex;
+	      display: flex;
         flex-wrap: wrap;
         justify-content: flex-start; /* Align to the left */
       }
@@ -113,9 +115,9 @@
         list-style-type: none;
         padding: 0;
         margin: 20px 0;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-      }
+        float: let;
+        width: 100%;
+    }
       
       .draggable-list li {
         background-color: #4caf50;
@@ -124,18 +126,60 @@
         border-radius: 5px;
         cursor: move;
         margin-bottom: 5px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
       }
+      .tooltip {
+        position: relative;
+        display: inline-block;
+      }
+      
+      .tooltip .tooltiptext {
+        visibility: hidden;
+        width: 120px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -60px;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      
+      .tooltip .tooltiptext::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #333 transparent transparent transparent;
+      }
+      
+      .tooltip:hover .tooltiptext {
+        visibility: visible;
+        opacity: 1;
+      }
+      
+      .icon {
+        font-size: 20px;
+        cursor: help;
+      }
+      
     </style>
 </head>
 <body>
+  <div class = "draggable-list">
   <ul class="draggable-list" id="draggable-list">
     <!-- Generate numbers from 1 to N from backend -->
     {% for q in max_number%}
       <li draggable="true" ondragstart="drag(event)">{{ forloop.counter }}</li> <span> {{q}} </span>
     {% endfor %}
-  </ul>
+  </ul></div>
   <div class="content-container">
   <h1>Drag and drop relevant questions to the images.</h1>
   <form method="post" action="{% url 'save_values' %}" id="image-form">

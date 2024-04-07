@@ -11,6 +11,7 @@
     <!-- Custom CSS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        
         #progress{
             position: fixed;
         }
@@ -97,6 +98,12 @@
                     <p class="card-text">Email: {{request.user.email}}</p>
                     <p class="card-text">Exam Average: {{avg}}</p>
                     <hr>
+                    
+                    <h5 class="card-title">Your Books</h5>
+                    {% for bk in booklist %}
+                    <p class="card-text">{{bk}}</p>
+                    {% endfor %}
+                    <hr>
                     <div class="container">
                     <h3>Upload your PDF</h3>
                     <p class="card-text">
@@ -118,7 +125,7 @@
                         <br>
                         </div>
                     <a href="/stats" class="btn btn-primary">Check Stats</a>
-                    <a href="/user/profile" class="btn btn-primary">Edit Profile</a>
+                    <a href="/logout/" class="btn btn-primary">LogOut</a>
                     <br><br>
                     <div style="background-color: aliceblue; padding-bottom: 4%; padding-top: 4%; padding-left: 2%; padding-right: 2%;">
                     <div id="loading-message" class="loading-message hidden">
