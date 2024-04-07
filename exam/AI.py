@@ -3,7 +3,6 @@ import requests
 import json
 from openai import OpenAI
 import os
-import pytesseract
 from PIL import Image
 from users.pdf import querie_here
 # OpenAI API Key
@@ -19,23 +18,18 @@ from tenacity import (
 ) 
 
 def split_paragraphs(input_string):
-    # Remove content from the start of the string up to the first occurrence of a serial number "1"
     input_string = re.sub(r'^.*?\b1\.\s*', '', input_string, flags=re.DOTALL)
-    # Split the remaining string into paragraphs based on serial numbers
     paragraphs = re.split(r'\n(?=\d+\.\s*)', input_string)
-    # Remove empty strings from the list
     paragraphs = [paragraph for paragraph in paragraphs if paragraph.strip()]
     return paragraphs
 
 def split_paragraphs_NonEnglish(text):
-    # Split the text into paragraphs based on double newlines
     paragraphs = text.split("\n\n")
     paragraphs = [paragraph for paragraph in paragraphs if paragraph.strip()]
     return paragraphs
 
 def here():
   return os.getcwd()
-# Function to encode the image
 def encode_image(image_path):
   with open(os.getcwd() + image_path, "rb") as image_file:
     
@@ -76,7 +70,6 @@ def NpromptQA(Nimage_path, query, max_tokens, temperature):
     "temperature": temperature
 }
 
-# Construct the constant part of the message
   constant_message_part = {
     "type": "text",
     "text": query
@@ -84,9 +77,7 @@ def NpromptQA(Nimage_path, query, max_tokens, temperature):
   complete_message = constant_message_part.copy()
   for message in payload["messages"]:
     message["content"].append(complete_message)
-# Iterate over the list of base64 images
   for base64_image in base64_images:
-    # Construct the image part for each base64 image
     image_message_part = {
         "type": "image_url",
         "image_url": {
@@ -94,7 +85,6 @@ def NpromptQA(Nimage_path, query, max_tokens, temperature):
             "detail": "high"
         }
     }
-    # Combine the constant part and the image part to form the complete message
     for message in payload["messages"]:
       message["content"].append(image_message_part)
   
@@ -137,13 +127,6 @@ def promptQA(image_path, query, max_tokens, temperature):
   response = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload)
   return response
 
-"""
-img = ["D:/Downloads/Physics [BV-1].jpg",
-       "D:/Downloads/Physics [BV-2].jpg"
-      ]
-ans = NpromptQA(img, "What do you think these papers are about?", 300, 0.3)
-print(jsonContent(ans.content)) #what jsonContent does is simply fetch out the main output, removing all other useless stuff like finish_codes and the like
-"""
 @retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(10))
 def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, language, typeqs, instruction):
   client = OpenAI()
@@ -169,7 +152,6 @@ def GenerateQuestions(subject, subsubject, difficulty, grade, num_questions, lan
 )
   full_qs = response.choices[0].message.content
 
-# Split the input string into paragraphs based on the newline characte
   p = split_paragraphs(full_qs)
   if p[0].startswith("1."):
     return p
@@ -204,7 +186,6 @@ def GenerateQuestionsBook(subject, subsubject, difficulty, grade, num_questions,
 )
   full_qs = response.choices[0].message.content
 
-# Split the input string into paragraphs based on the newline characte
   p = split_paragraphs(full_qs)
   if p[0].startswith("1."):
     return p
@@ -212,16 +193,6 @@ def GenerateQuestionsBook(subject, subsubject, difficulty, grade, num_questions,
     p[0] = "1. " + p[0]
     paragraphs = p
     return paragraphs
-
-
-
-def img_to_text(path):
-    image_path = path
-    img = Image.open(image_path)
-    os.environ['TESSDATA_PREFIX'] = 'D:/tesseract/tessdata'
-    recognized_text = pytesseract.image_to_string(img, lang='ben')
-
-    return recognized_text
 
 def gpt4Query(system, user):
   client = OpenAI()
