@@ -9,10 +9,10 @@ def homepage(request):
     is_android = 'Android' in user_agent
     user = request.user
     if is_android:
-        forceQuitHandler(user)
+        #forceQuitHandler(user)
         return render(request, 'andro-home.html')
     else:
-        forceQuitHandler(user)
+        #forceQuitHandler(user)
         return render(request, 'home.html')
 #@login_required(login_url='/user/login')
 def hum(request):
