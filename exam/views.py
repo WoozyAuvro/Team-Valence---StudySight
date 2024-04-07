@@ -249,8 +249,9 @@ def success_page(request):
 
         # Concatenate all sub-subjects into a single field
         sub_subjects = ', '.join(request.POST.getlist('sub_subject'))
-
-        # Create and save Exam object
+        if str(limit) == "":
+	        limit = "1"
+	    # Create and save Exam object
         exam = Exam.objects.create(
             user=user,
             subject=subject,
@@ -264,7 +265,7 @@ def success_page(request):
             exam_serial=exam_serial,
             instruction=instruction,
             book=isBook,
-            limit=limit,
+            limit=int(limit),
             book_name=book_name
         )
 
