@@ -25,11 +25,10 @@ Then the server will run. Go to localhost:8000 to access it.
 
 DETAILS ON DIFFERENT PAGES:
 1) Home: Bringing everything together.
-2) Exam: There is a form. For PDF-based exams, you've to select "Generate Questions from Uploaded Books", besides, select the context size (downloaded from out SingleStore Vector Database and RAG query) and PDF file name.
+2) Exam: There is a form. For PDF-based exams, you've to select "Generate Questions from Uploaded Books", besides, select the context size (downloaded from our SingleStore Vector Database and RAG query) and PDF file name.
    i) For Non-PDF generic exams, select "Generate Questions Generally" and leave the context size and pdf file name empty.
    ii) Then, fill up the rest of the form according to your preferences.
 3) Stats: Exam results appear here.
-4) Profile: PDF uploading is done here. And by the way, our single store vector DB credentials are inside the users/pdf.py file. You may replace it with yours.
+4) Profile: PDF uploading and embedding is done here. And by the way, our single store vector DB credentials are inside the users/pdf.py file. You may replace it with yours.
 5) Assistants: You may call it a mini ChatGPT-4. It is self-explanatory.
 6) Login/Logout: Create or switch between users. Note: EXAMS, RESULTS, PDF FILES, etc. are associated with the username. Once you switch to a new user, the details of the previous user will be gone.
-
